@@ -5,13 +5,12 @@ import {
   Search, 
   Bell, 
   ChevronDown, 
-  Sparkles, 
   CheckCheck, 
   Building2, 
   Navigation2, 
   X,
   Menu,
-  GraduationCap
+  ShieldCheck
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
@@ -24,8 +23,7 @@ export const TopNavbar = ({ onMobileMenuToggle }) => {
     markAllNotificationsRead,
     villages,
     facilities,
-    setCurrentTab,
-    openFacilityModal
+    setCurrentTab
   } = useApp();
 
   const [searchOpen, setSearchOpen] = useState(false);
@@ -50,32 +48,38 @@ export const TopNavbar = ({ onMobileMenuToggle }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Filter search results
-  const filteredVillages = localSearch.trim() === '' ? [] : villages.filter(v => 
-    v.name.toLowerCase().includes(localSearch.toLowerCase()) ||
-    v.nearestFacilityName.toLowerCase().includes(localSearch.toLowerCase())
-  ).slice(0, 4);
+  // Safe search filtering logic
+  const query = localSearch.trim().toLowerCase();
 
-  const filteredFacilities = localSearch.trim() === '' ? [] : facilities.filter(f => 
-    f.name.toLowerCase().includes(localSearch.toLowerCase()) ||
-    f.type.toLowerCase().includes(localSearch.toLowerCase()) ||
-    f.villageArea.toLowerCase().includes(localSearch.toLowerCase())
-  ).slice(0, 4);
+  const filteredVillages = query === '' ? [] : villages.filter(v => {
+    const name = String(v.name ?? '').toLowerCase();
+    const subdistrict = String(v.subdistrict ?? '').toLowerCase();
+    const district = String(v.district ?? '').toLowerCase();
+    const villageCode = String(v.villageCode ?? '').toLowerCase();
+    return name.includes(query) || subdistrict.includes(query) || district.includes(query) || villageCode.includes(query);
+  }).slice(0, 4);
+
+  const filteredFacilities = query === '' ? [] : facilities.filter(f => {
+    const name = String(f.name ?? '').toLowerCase();
+    const shortName = String(f.shortName ?? '').toLowerCase();
+    const villageArea = String(f.villageArea ?? '').toLowerCase();
+    const type = String(f.type ?? '').toLowerCase();
+    const shortType = String(f.shortType ?? '').toLowerCase();
+    return name.includes(query) || shortName.includes(query) || villageArea.includes(query) || type.includes(query) || shortType.includes(query);
+  }).slice(0, 4);
 
   const handleSelectSearchResult = (type, item) => {
     if (type === 'village') {
       setCurrentTab('analysis', item.id, 'village');
     } else {
-      openFacilityModal(item);
+      setCurrentTab('map', item.id, 'facility');
     }
     setSearchOpen(false);
     setLocalSearch('');
   };
 
   const districtOptions = [
-    'Devgad Rural District (Demo Block)',
-    'Chandrapur East Rural Block (Simulated)',
-    'Gadchiroli Tribal Health Sector (Simulated)'
+    'Buldhana District'
   ];
 
   return (
@@ -121,7 +125,7 @@ export const TopNavbar = ({ onMobileMenuToggle }) => {
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search rural villages, health facilities, services..."
+              placeholder="Search rural villages, health facilities, talukas..."
               value={localSearch}
               onChange={(e) => {
                 setLocalSearch(e.target.value);
@@ -160,15 +164,15 @@ export const TopNavbar = ({ onMobileMenuToggle }) => {
                           onClick={() => handleSelectSearchResult('facility', f)}
                           className="flex items-center justify-between p-2 rounded-lg hover:bg-tealhealth-50 text-xs cursor-pointer group"
                         >
-                          <div className="flex items-center gap-2">
-                            <Building2 size={14} className="text-tealhealth-600" />
-                            <div>
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Building2 size={14} className="text-tealhealth-600 shrink-0" />
+                            <div className="truncate">
                               <span className="font-semibold text-slate-800 group-hover:text-tealhealth-900">{f.name}</span>
-                              <span className="text-[11px] text-slate-500 ml-1.5">({f.shortType})</span>
+                              <span className="text-[11px] text-slate-500 ml-1.5 font-normal">({f.villageArea})</span>
                             </div>
                           </div>
-                          <span className="text-[10px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-                            {f.bedCapacity} Beds
+                          <span className="text-[10px] font-semibold text-tealhealth-800 bg-tealhealth-50 border border-tealhealth-200 px-2 py-0.5 rounded shrink-0 ml-2">
+                            {f.shortType}
                           </span>
                         </div>
                       ))}
@@ -186,15 +190,17 @@ export const TopNavbar = ({ onMobileMenuToggle }) => {
                           onClick={() => handleSelectSearchResult('village', v)}
                           className="flex items-center justify-between p-2 rounded-lg hover:bg-sky-50 text-xs cursor-pointer group"
                         >
-                          <div className="flex items-center gap-2">
-                            <MapPin size={14} className="text-sky-600" />
-                            <div>
+                          <div className="flex items-center gap-2 min-w-0">
+                            <MapPin size={14} className="text-sky-600 shrink-0" />
+                            <div className="truncate">
                               <span className="font-semibold text-slate-800 group-hover:text-sky-900">{v.name}</span>
-                              <span className="text-[11px] text-slate-500 ml-1.5">Pop: {v.population.toLocaleString()}</span>
+                              <span className="text-[11px] text-slate-500 ml-1.5 font-normal">
+                                {v.subdistrict} • Pop: {(v.population ?? 0).toLocaleString()}
+                              </span>
                             </div>
                           </div>
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                            {v.distance} km
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 shrink-0 ml-2">
+                            CAI: {(v.coreAccessIndex ?? 0).toFixed(1)}
                           </span>
                         </div>
                       ))}
@@ -304,12 +310,12 @@ export const TopNavbar = ({ onMobileMenuToggle }) => {
             )}
           </div>
 
-          {/* Academic College Presentation Pill */}
+          {/* Buldhana GIS Baseline Badge */}
           <div className="flex items-center gap-1.5 px-3 py-1 bg-gradient-to-r from-emerald-50 to-tealhealth-50 border border-emerald-200/80 rounded-lg text-emerald-900 shadow-sm">
-            <GraduationCap size={15} className="text-emerald-700 shrink-0" />
+            <ShieldCheck size={15} className="text-emerald-700 shrink-0" />
             <div className="leading-tight text-left">
-              <p className="text-[10px] uppercase font-extrabold tracking-wider text-emerald-800">Academic Demo</p>
-              <p className="text-[11px] font-semibold text-slate-700 hidden lg:block">College Presentation</p>
+              <p className="text-[10px] uppercase font-extrabold tracking-wider text-emerald-800">Buldhana GIS</p>
+              <p className="text-[11px] font-semibold text-slate-700 hidden lg:block">Baseline Evaluation</p>
             </div>
           </div>
 

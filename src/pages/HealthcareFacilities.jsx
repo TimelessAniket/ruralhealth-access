@@ -2,43 +2,31 @@ import React, { useState } from 'react';
 import { 
   Building2, 
   Search, 
-  Filter, 
   MapPin, 
-  Clock, 
-  Bed, 
-  Users, 
-  Sparkles, 
-  Activity, 
   Ambulance, 
-  Stethoscope, 
-  CheckCircle2, 
   Table as TableIcon, 
   LayoutGrid, 
-  ArrowRight,
-  ShieldCheck
+  ExternalLink,
+  ShieldCheck,
+  Info
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { StatusBadge, FacilityTypeBadge } from '../components/common/StatusBadge';
-import { FACILITY_TYPES } from '../data/facilitiesData';
 
 export const HealthcareFacilities = () => {
-  const { facilities, openFacilityModal, setCurrentTab } = useApp();
+  const { facilities, setCurrentTab } = useApp();
   
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState('All Types');
   const [selectedStatus, setSelectedStatus] = useState('All');
-  const [selectedServiceTag, setSelectedServiceTag] = useState('All Services');
   const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'table'
 
-  // Service filter tags
-  const serviceFilterTags = [
-    'All Services',
-    'Emergency 24x7',
-    'Institutional Delivery',
-    'Inpatient Ward',
-    'Diagnostics Lab',
-    'Telemedicine (e-Sanjeevani)',
-    '108 Ambulance'
+  const facilityTypes = [
+    'All Types',
+    'District Hospital',
+    'Sub District Hospital',
+    'Rural Hospital',
+    'Primary Health Center'
   ];
 
   // Filtering logic
@@ -46,38 +34,28 @@ export const HealthcareFacilities = () => {
     // Search query
     if (searchTerm.trim() !== '') {
       const q = searchTerm.toLowerCase();
-      const matchName = f.name.toLowerCase().includes(q);
-      const matchArea = f.villageArea.toLowerCase().includes(q);
-      const matchType = f.type.toLowerCase().includes(q);
-      const matchService = f.medicalServices.some(s => s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q));
-      if (!matchName && !matchArea && !matchType && !matchService) return false;
+      const matchName = (f.name || '').toLowerCase().includes(q);
+      const matchShort = (f.shortName || '').toLowerCase().includes(q);
+      const matchArea = (f.villageArea || '').toLowerCase().includes(q);
+      const matchType = (f.type || '').toLowerCase().includes(q);
+      const matchShortType = (f.shortType || '').toLowerCase().includes(q);
+      if (!matchName && !matchShort && !matchArea && !matchType && !matchShortType) return false;
     }
 
     // Type filter
-    if (selectedType !== 'All Types' && f.type !== selectedType) return false;
+    if (selectedType !== 'All Types') {
+      const normFilter = selectedType.toLowerCase().replace('centre', 'center');
+      const normType = (f.type || '').toLowerCase().replace('centre', 'center');
+      if (f.type !== selectedType && f.shortType !== selectedType && !normType.includes(normFilter)) {
+        return false;
+      }
+    }
 
     // Status filter
-    if (selectedStatus !== 'All' && f.status !== selectedStatus) return false;
-
-    // Service Tag filter
-    if (selectedServiceTag !== 'All Services') {
-      if (selectedServiceTag === 'Emergency 24x7') {
-        const hasEmerg = f.medicalServices.some(s => s.category.toLowerCase().includes('emergency') || s.availability.includes('24x7'));
-        if (!hasEmerg) return false;
-      } else if (selectedServiceTag === 'Institutional Delivery') {
-        const hasDelivery = f.medicalServices.some(s => s.name.toLowerCase().includes('delivery') || s.name.toLowerCase().includes('obstetric'));
-        if (!hasDelivery) return false;
-      } else if (selectedServiceTag === 'Inpatient Ward') {
-        if (f.bedCapacity < 6) return false;
-      } else if (selectedServiceTag === 'Diagnostics Lab') {
-        const hasLab = f.medicalServices.some(s => s.category.toLowerCase().includes('diagnostics') || s.name.toLowerCase().includes('lab'));
-        if (!hasLab) return false;
-      } else if (selectedServiceTag === 'Telemedicine (e-Sanjeevani)') {
-        const hasTele = f.medicalServices.some(s => s.name.toLowerCase().includes('telemedicine') || s.name.toLowerCase().includes('tele-consultation'));
-        if (!hasTele) return false;
-      } else if (selectedServiceTag === '108 Ambulance') {
-        if (!f.ambulanceAvailable) return false;
-      }
+    if (selectedStatus !== 'All') {
+      if (selectedStatus === 'Included in Baseline' && f.status !== 'Included in baseline') return false;
+      if (selectedStatus === 'High Confidence' && f.coordinateConfidence !== 'high') return false;
+      if (selectedStatus === 'Analysis Ready' && !f.analysisReady) return false;
     }
 
     return true;
@@ -91,15 +69,15 @@ export const HealthcareFacilities = () => {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-tealhealth-800 bg-tealhealth-50 px-2.5 py-0.5 rounded-full border border-tealhealth-200">
-              Healthcare Directory & Medical Services
+              Healthcare Facilities Directory
             </span>
-            <span className="text-xs text-slate-400">• Devgad Study Block</span>
+            <span className="text-xs text-slate-400">• Buldhana District Baseline (v0.3)</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Public Healthcare Facilities & Services Portfolio
+            Buldhana Public Healthcare Facilities
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Comprehensive catalogue of Community Health Centres, Primary Health Centres, and Sub-Centres with operational medical services.
+          <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl">
+            Directory of public healthcare facilities in Buldhana District with verified facility-level coordinates, ambulance deployments, and official portal records.
           </p>
         </div>
 
@@ -128,6 +106,18 @@ export const HealthcareFacilities = () => {
         </div>
       </div>
 
+      {/* Scope Context Note */}
+      <div className="bg-sky-50/70 border border-sky-200 p-4 rounded-xl flex items-start gap-3 text-xs text-sky-950">
+        <Info size={18} className="text-sky-700 shrink-0 mt-0.5" />
+        <div>
+          <p className="font-bold text-sky-900">Data Coverage & Modeling Scope</p>
+          <p className="mt-0.5 text-sky-800 leading-relaxed">
+            68 government facilities are listed in the official district inventory; 8 facilities currently have facility-level coordinates included in the baseline accessibility model.
+            The remaining 60 facilities (including Sub-Centres and Community Health Centres) are documented in the official directory but lack verified facility-level coordinates and are excluded from straight-line modeling to maintain data integrity.
+          </p>
+        </div>
+      </div>
+
       {/* Search and Filters Strip */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-card space-y-3">
         
@@ -138,7 +128,7 @@ export const HealthcareFacilities = () => {
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search facility name, medical services, area..."
+              placeholder="Search by facility name, taluka, type (e.g. DH, RH, PHC)..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-tealhealth-600/20 focus:border-tealhealth-600"
@@ -152,7 +142,7 @@ export const HealthcareFacilities = () => {
               onChange={(e) => setSelectedType(e.target.value)}
               className="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 font-medium focus:ring-1 focus:ring-tealhealth-600"
             >
-              {FACILITY_TYPES.map(t => (
+              {facilityTypes.map(t => (
                 <option key={t} value={t}>{t}</option>
               ))}
             </select>
@@ -162,19 +152,18 @@ export const HealthcareFacilities = () => {
               onChange={(e) => setSelectedStatus(e.target.value)}
               className="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 font-medium focus:ring-1 focus:ring-tealhealth-600"
             >
-              <option value="All">All Access Statuses</option>
-              <option value="Good">Good Status</option>
-              <option value="Moderate">Moderate Status</option>
-              <option value="Poor">Poor / Strained</option>
+              <option value="All">All Baseline Statuses</option>
+              <option value="Included in Baseline">Included in Baseline (8)</option>
+              <option value="High Confidence">High Confidence Coordinates</option>
+              <option value="Analysis Ready">Analysis Ready</option>
             </select>
 
-            {(searchTerm || selectedType !== 'All Types' || selectedStatus !== 'All' || selectedServiceTag !== 'All Services') && (
+            {(searchTerm || selectedType !== 'All Types' || selectedStatus !== 'All') && (
               <button
                 onClick={() => {
                   setSearchTerm('');
                   setSelectedType('All Types');
                   setSelectedStatus('All');
-                  setSelectedServiceTag('All Services');
                 }}
                 className="text-xs text-rose-600 hover:text-rose-700 font-semibold px-2 py-1"
               >
@@ -185,33 +174,12 @@ export const HealthcareFacilities = () => {
 
         </div>
 
-        {/* Quick Medical Service Filter Pills */}
-        <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1">
-            <Sparkles size={12} className="text-tealhealth-700" />
-            Filter by Service:
-          </span>
-          {serviceFilterTags.map(tag => (
-            <button
-              key={tag}
-              onClick={() => setSelectedServiceTag(tag)}
-              className={`text-xs px-2.5 py-1 rounded-lg border transition-all ${
-                selectedServiceTag === tag
-                  ? 'bg-tealhealth-700 text-white border-tealhealth-700 font-semibold shadow-xs'
-                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-              }`}
-            >
-              {tag}
-            </button>
-          ))}
-        </div>
-
       </div>
 
       {/* Facilities Results Count */}
       <div className="flex items-center justify-between text-xs text-slate-500 px-1">
-        <span>Showing <strong>{filteredFacilities.length}</strong> healthcare facilities</span>
-        <span>Click on any facility to view its complete medical services catalogue</span>
+        <span>Showing <strong>{filteredFacilities.length}</strong> modeled facilities with verified coordinates (68 in district inventory)</span>
+        <span>Click on any facility to locate it on the GIS map</span>
       </div>
 
       {/* Grid View */}
@@ -220,7 +188,7 @@ export const HealthcareFacilities = () => {
           {filteredFacilities.map((fac) => (
             <div
               key={fac.id}
-              onClick={() => openFacilityModal(fac)}
+              onClick={() => setCurrentTab('map', fac.id, 'facility')}
               className="bg-white rounded-2xl border border-slate-200/90 shadow-card hover:shadow-card-hover hover:border-tealhealth-300 transition-all p-5 flex flex-col justify-between cursor-pointer group"
             >
               <div>
@@ -237,70 +205,78 @@ export const HealthcareFacilities = () => {
                 
                 <p className="text-xs text-slate-500 flex items-center gap-1 mt-1">
                   <MapPin size={13} className="text-tealhealth-700 shrink-0" />
-                  <span>{fac.villageArea}</span>
+                  <span>Taluka: <strong className="text-slate-700">{fac.villageArea}</strong></span>
                   <span className="text-slate-300">•</span>
-                  <span>{fac.tierLevel.split('(')[0]}</span>
+                  <span>{fac.shortType}</span>
                 </p>
 
                 {/* Quick Facility Metrics */}
                 <div className="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-2.5 my-3.5 border border-slate-100 text-center">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400">Beds</span>
-                    <p className="text-sm font-bold text-slate-800 flex items-center justify-center gap-1 mt-0.5">
-                      <Bed size={13} className="text-tealhealth-700" />
-                      {fac.bedCapacity}
+                    <span className="text-[10px] uppercase font-bold text-slate-400">Govt Amb.</span>
+                    <p className="text-sm font-bold text-tealhealth-800 flex items-center justify-center gap-1 mt-0.5">
+                      <Ambulance size={13} className="text-tealhealth-700" />
+                      {fac.governmentAmbulances ?? 0}
                     </p>
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400">Doctors</span>
-                    <p className="text-sm font-bold text-slate-800 flex items-center justify-center gap-1 mt-0.5">
-                      <Stethoscope size={13} className="text-tealhealth-700" />
-                      {fac.doctorCount}
+                    <span className="text-[10px] uppercase font-bold text-slate-400">108 MEMS</span>
+                    <p className="text-sm font-bold text-emerald-700 flex items-center justify-center gap-1 mt-0.5">
+                      <Ambulance size={13} className="text-emerald-600" />
+                      {fac.mems108Ambulances ?? 0}
                     </p>
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400">108 Link</span>
-                    <p className="text-xs font-bold text-emerald-700 flex items-center justify-center gap-1 mt-0.5">
-                      <Ambulance size={13} />
-                      {fac.ambulanceAvailable ? "Active" : "On-Call"}
+                    <span className="text-[10px] uppercase font-bold text-slate-400">Confidence</span>
+                    <p className="text-xs font-bold text-slate-800 flex items-center justify-center gap-1 mt-0.5 capitalize">
+                      <ShieldCheck size={13} className="text-emerald-600" />
+                      {fac.coordinateConfidence}
                     </p>
                   </div>
                 </div>
 
-                {/* Medical Services Showcase List */}
-                <div>
-                  <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1.5 flex items-center justify-between">
-                    <span>Medical Services Offered</span>
-                    <span className="text-tealhealth-700 font-semibold">{fac.medicalServices.length} Total</span>
-                  </p>
-                  <div className="space-y-1">
-                    {fac.medicalServices.slice(0, 3).map((srv, idx) => (
-                      <div key={idx} className="flex items-center justify-between text-[11px] p-1.5 rounded-lg bg-tealhealth-50/50 text-slate-700">
-                        <span className="truncate max-w-[190px] font-medium flex items-center gap-1">
-                          <CheckCircle2 size={11} className="text-emerald-600 shrink-0" />
-                          {srv.name}
-                        </span>
-                        <span className="text-[10px] font-semibold text-tealhealth-800 bg-white px-1.5 py-0.2 rounded border border-tealhealth-100">
-                          {srv.availability}
-                        </span>
-                      </div>
-                    ))}
-                    {fac.medicalServices.length > 3 && (
-                      <p className="text-[10px] text-tealhealth-800 font-semibold text-center pt-1">
-                        +{fac.medicalServices.length - 3} more medical services available
-                      </p>
-                    )}
+                {/* Coordinate & Model Provenance */}
+                <div className="space-y-1.5 text-xs text-slate-600 bg-slate-50/60 p-2.5 rounded-xl border border-slate-100">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-400">Coordinate Level:</span>
+                    <span className="font-mono text-[10px] font-semibold text-slate-700 bg-slate-200/60 px-1.5 py-0.5 rounded">
+                      {fac.coordinateStatus}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-400">Source:</span>
+                    <span className="font-medium text-slate-700 truncate max-w-[170px]" title={fac.coordinateSource}>
+                      {fac.coordinateSource}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-400">Coordinates:</span>
+                    <span className="font-mono text-[10px] text-slate-700">
+                      {fac.lat.toFixed(4)}°N, {fac.lng.toFixed(4)}°E
+                    </span>
                   </div>
                 </div>
               </div>
 
-              {/* Card Footer Button */}
+              {/* Card Footer */}
               <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-[11px] text-slate-400 font-mono">Code: {fac.id}</span>
-                <span className="text-xs font-bold text-tealhealth-700 group-hover:text-tealhealth-800 flex items-center gap-1">
-                  <span>View Services Catalogue</span>
-                  <ArrowRight size={13} />
-                </span>
+                <span className="text-[11px] text-slate-400 font-mono">ID: {fac.id}</span>
+                {fac.officialSourceUrl ? (
+                  <a
+                    href={fac.officialSourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-xs font-bold text-tealhealth-700 hover:text-tealhealth-800 flex items-center gap-1"
+                  >
+                    <span>Official Portal</span>
+                    <ExternalLink size={12} />
+                  </a>
+                ) : (
+                  <span className="text-xs font-bold text-tealhealth-700 group-hover:text-tealhealth-800 flex items-center gap-1">
+                    <span>View on Map →</span>
+                  </span>
+                )}
               </div>
             </div>
           ))}
@@ -312,13 +288,13 @@ export const HealthcareFacilities = () => {
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-[11px] uppercase font-bold text-slate-500">
-                  <th className="py-3 px-4">Facility Name</th>
+                  <th className="py-3 px-4">Facility Name & ID</th>
                   <th className="py-3 px-3">Type</th>
-                  <th className="py-3 px-3">Village/Area</th>
-                  <th className="py-3 px-2 text-center">Beds</th>
-                  <th className="py-3 px-2 text-center">Doctors</th>
-                  <th className="py-3 px-3">Key Medical Services</th>
-                  <th className="py-3 px-3 text-center">Status</th>
+                  <th className="py-3 px-3">Taluka / Area</th>
+                  <th className="py-3 px-2 text-center">Govt Amb.</th>
+                  <th className="py-3 px-2 text-center">108 MEMS</th>
+                  <th className="py-3 px-3">Coordinate Confidence</th>
+                  <th className="py-3 px-3 text-center">Baseline Status</th>
                   <th className="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
@@ -326,7 +302,7 @@ export const HealthcareFacilities = () => {
                 {filteredFacilities.map((fac) => (
                   <tr
                     key={fac.id}
-                    onClick={() => openFacilityModal(fac)}
+                    onClick={() => setCurrentTab('map', fac.id, 'facility')}
                     className="hover:bg-slate-50/80 transition-colors cursor-pointer"
                   >
                     <td className="py-3.5 px-4 font-bold text-slate-900">
@@ -334,7 +310,7 @@ export const HealthcareFacilities = () => {
                         <Building2 size={16} className="text-tealhealth-700 shrink-0" />
                         <div>
                           <span>{fac.name}</span>
-                          <span className="block text-[10px] text-slate-400 font-normal">{fac.operationalHours}</span>
+                          <span className="block text-[10px] text-slate-400 font-mono font-normal">{fac.id}</span>
                         </div>
                       </div>
                     </td>
@@ -345,30 +321,46 @@ export const HealthcareFacilities = () => {
                       {fac.villageArea}
                     </td>
                     <td className="py-3.5 px-2 text-center font-bold text-tealhealth-800 font-mono">
-                      {fac.bedCapacity}
+                      {fac.governmentAmbulances ?? 0}
                     </td>
-                    <td className="py-3.5 px-2 text-center font-semibold text-slate-800">
-                      {fac.doctorCount}
+                    <td className="py-3.5 px-2 text-center font-semibold text-emerald-700">
+                      {fac.mems108Ambulances ?? 0}
                     </td>
                     <td className="py-3.5 px-3">
-                      <span className="text-[11px] text-slate-600 truncate block max-w-xs font-medium">
-                        {fac.medicalServices.slice(0, 2).map(s => s.name).join(', ')}
-                        {fac.medicalServices.length > 2 && ` (+${fac.medicalServices.length - 2} more)`}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <ShieldCheck size={14} className="text-emerald-600 shrink-0" />
+                        <span className="text-[11px] font-semibold text-slate-800 capitalize">
+                          {fac.coordinateConfidence}
+                        </span>
+                        <span className="text-[10px] text-slate-400 font-mono">
+                          ({fac.coordinateStatus})
+                        </span>
+                      </div>
                     </td>
                     <td className="py-3.5 px-3 text-center">
                       <StatusBadge status={fac.status} size="sm" />
                     </td>
                     <td className="py-3.5 px-4 text-right">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openFacilityModal(fac);
-                        }}
-                        className="px-3 py-1 bg-tealhealth-50 hover:bg-tealhealth-100 text-tealhealth-800 rounded-lg font-semibold text-[11px] border border-tealhealth-200 transition-colors"
-                      >
-                        View Services
-                      </button>
+                      <div className="flex items-center justify-end gap-2">
+                        {fac.officialSourceUrl && (
+                          <a
+                            href={fac.officialSourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold text-[11px] inline-flex items-center gap-1 transition-colors"
+                          >
+                            <span>Registry</span>
+                            <ExternalLink size={11} />
+                          </a>
+                        )}
+                        <button
+                          onClick={() => setCurrentTab('map', fac.id, 'facility')}
+                          className="px-2.5 py-1 bg-tealhealth-50 hover:bg-tealhealth-100 text-tealhealth-800 rounded-lg font-semibold text-[11px] border border-tealhealth-200 transition-colors"
+                        >
+                          View on Map
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

@@ -3,20 +3,17 @@ import {
   MapPin, 
   Building2, 
   Clock, 
-  Compass, 
   Users, 
   Activity, 
-  CheckCircle2, 
-  AlertTriangle, 
-  XCircle, 
   Layers, 
   BarChart2, 
-  ShieldCheck,
-  Stethoscope,
-  Sparkles,
-  ArrowRight,
-  TrendingUp,
-  AlertCircle
+  ShieldCheck, 
+  Info,
+  Navigation,
+  ExternalLink,
+  Route,
+  CheckCircle2,
+  AlertTriangle
 } from 'lucide-react';
 import { 
   BarChart, 
@@ -25,41 +22,21 @@ import {
   YAxis, 
   CartesianGrid, 
   Tooltip, 
-  ResponsiveContainer, 
-  Cell,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  Radar
+  ResponsiveContainer 
 } from 'recharts';
 import { useApp } from '../context/AppContext';
-import { StatusBadge, FacilityTypeBadge } from '../components/common/StatusBadge';
-import { getFacilityById } from '../data/facilitiesData';
+import { StatusBadge } from '../components/common/StatusBadge';
 
 export const AreaAnalysis = () => {
-  const { villages, selectedVillageId, setSelectedVillageId, selectedVillage, openFacilityModal, setCurrentTab } = useApp();
-  const [compareVillages, setCompareVillages] = useState(['vlg-1', 'vlg-2', 'vlg-3', 'vlg-9', 'vlg-12']);
+  const { facilities, villages, selectedVillageId, setSelectedVillageId, selectedVillage, setCurrentTab } = useApp();
+  
+  // Safe village fallback
+  const safeVillage = selectedVillage || villages[0] || {};
 
-  const nearestFacility = getFacilityById(selectedVillage.nearestFacilityId);
-
-  // Radar data for Accessibility Factors
-  const factorsData = [
-    { factor: 'Distance Proximity', value: selectedVillage.factors.distanceScore, fullMark: 100 },
-    { factor: 'Travel Time Speed', value: selectedVillage.factors.travelTimeScore, fullMark: 100 },
-    { factor: 'Facility Capability', value: selectedVillage.factors.facilityCapabilityScore, fullMark: 100 },
-    { factor: 'Road Connectivity', value: selectedVillage.factors.connectivityScore, fullMark: 100 },
-    { factor: 'Demographic Capacity', value: selectedVillage.factors.populationPressureScore, fullMark: 100 }
-  ];
-
-  // Comparison chart dataset
-  const comparisonData = villages.filter(v => compareVillages.includes(v.id)).map(v => ({
-    name: v.name,
-    score: v.accessibilityScore,
-    distance: v.distance,
-    travelTime: v.travelTime,
-    status: v.accessibilityCategory
-  }));
+  // Comparison list defaults to first 5 villages
+  const [compareVillages, setCompareVillages] = useState(() => {
+    return (villages && villages.length > 0) ? villages.slice(0, 5).map(v => v.id) : [];
+  });
 
   // Toggle village in comparison list
   const toggleCompareVillage = (id) => {
@@ -74,15 +51,71 @@ export const AreaAnalysis = () => {
     }
   };
 
-  // Color logic for circular score gauge
-  const getScoreColor = (score) => {
-    if (score >= 70) return { stroke: '#0d9488', text: 'text-tealhealth-800', bg: 'bg-tealhealth-50', border: 'border-tealhealth-200' };
-    if (score >= 50) return { stroke: '#f59e0b', text: 'text-amber-800', bg: 'bg-amber-50', border: 'border-amber-200' };
-    return { stroke: '#ef4444', text: 'text-rose-800', bg: 'bg-rose-50', border: 'border-rose-200' };
+  // Safe numerical values
+  const cai = safeVillage.coreAccessIndex ?? 0;
+  const primaryDist = safeVillage.primaryDistanceKm ?? 0;
+  const primaryScore = safeVillage.primaryAccessScore ?? 0;
+  const secondaryDist = safeVillage.secondaryDistanceKm ?? 0;
+  const secondaryScore = safeVillage.secondaryAccessScore ?? 0;
+  const referralDist = safeVillage.referralDistanceKm ?? 0;
+  const roadIndex = safeVillage.roadConnectivityIndex ?? 0;
+  const popDeficit = safeVillage.populationWeightedAccessDeficit ?? 0;
+  const population = safeVillage.population ?? 0;
+  const households = safeVillage.households ?? 0;
+  const lat = safeVillage.lat ?? 0;
+  const lng = safeVillage.lng ?? 0;
+  const category = safeVillage.accessibilityCategory || 'Moderate';
+  const subdistrict = safeVillage.subdistrict || 'Buldana';
+  const name = safeVillage.name || 'Selected Village';
+
+  // Find matching facility objects if available in modeled inventory
+  const primaryFacilityObj = facilities?.find(f => f.name === safeVillage.nearestPrimaryFacility);
+  const secondaryFacilityObj = facilities?.find(f => f.name === safeVillage.nearestSecondaryFacility);
+  const referralFacilityObj = facilities?.find(f => f.name === safeVillage.nearestReferralFacility);
+
+  // Comparison chart dataset
+  const comparisonData = villages
+    .filter(v => compareVillages.includes(v.id))
+    .map(v => ({
+      name: v.name,
+      cai: Number((v.coreAccessIndex ?? 0).toFixed(1)),
+      primaryDist: Number((v.primaryDistanceKm ?? 0).toFixed(1)),
+      referralDist: Number((v.referralDistanceKm ?? 0).toFixed(1)),
+      category: v.accessibilityCategory
+    }));
+
+  // Score color helper
+  const getScoreColor = (cat, score = 0) => {
+    const normalized = (cat || '').toLowerCase();
+    if (normalized.includes('good') || score >= 40) {
+      return { 
+        stroke: '#0d9488', 
+        text: 'text-tealhealth-800', 
+        bg: 'bg-tealhealth-50', 
+        border: 'border-tealhealth-200',
+        fill: 'bg-tealhealth-600'
+      };
+    }
+    if (normalized.includes('moderate') || score >= 20) {
+      return { 
+        stroke: '#f59e0b', 
+        text: 'text-amber-800', 
+        bg: 'bg-amber-50', 
+        border: 'border-amber-200',
+        fill: 'bg-amber-500'
+      };
+    }
+    return { 
+      stroke: '#ef4444', 
+      text: 'text-rose-800', 
+      bg: 'bg-rose-50', 
+      border: 'border-rose-200',
+      fill: 'bg-rose-500'
+    };
   };
 
-  const scoreTheme = getScoreColor(selectedVillage.accessibilityScore);
-  const strokeDashoffset = 283 - (283 * selectedVillage.accessibilityScore) / 100;
+  const scoreTheme = getScoreColor(category, cai);
+  const strokeDashoffset = 283 - (283 * Math.min(Math.max(cai, 0), 100)) / 100;
 
   return (
     <div className="space-y-6 pb-12">
@@ -95,18 +128,18 @@ export const AreaAnalysis = () => {
               <span className="text-[11px] font-bold uppercase tracking-wider text-tealhealth-800 bg-tealhealth-50 px-2.5 py-0.5 rounded-full border border-tealhealth-200">
                 Village-Level Geospatial Audit
               </span>
-              <span className="text-xs text-slate-400">• Devgad Study Block</span>
+              <span className="text-xs text-slate-400">• Buldhana District Baseline (v0.3)</span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
               Area Healthcare Accessibility Analysis
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Deep-dive geospatial breakdown of distances, travel friction, medical service catchment, and access metrics.
+            <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl">
+              Deep-dive geospatial evaluation of multi-tier healthcare facility distances, demographic access deficit, and road connectivity across Buldhana settlements.
             </p>
           </div>
 
           {/* Village Selector Dropdown */}
-          <div className="w-full lg:w-80">
+          <div className="w-full lg:w-96">
             <label className="block text-xs font-bold uppercase text-slate-500 mb-1.5">
               Select Rural Village to Analyze
             </label>
@@ -117,11 +150,22 @@ export const AreaAnalysis = () => {
             >
               {villages.map(vlg => (
                 <option key={vlg.id} value={vlg.id}>
-                  {vlg.name} (Pop: {vlg.population.toLocaleString()} — {vlg.accessibilityCategory} Access: {vlg.accessibilityScore}/100)
+                  {vlg.name} ({vlg.subdistrict} — Pop: {(vlg.population ?? 0).toLocaleString()} — CAI: {(vlg.coreAccessIndex ?? 0).toFixed(1)})
                 </option>
               ))}
             </select>
           </div>
+        </div>
+      </div>
+
+      {/* Scope Context Callout */}
+      <div className="bg-sky-50/70 border border-sky-200 p-4 rounded-xl flex items-start gap-3 text-xs text-sky-950">
+        <Info size={18} className="text-sky-700 shrink-0 mt-0.5" />
+        <div>
+          <p className="font-bold text-sky-900">Baseline Geospatial Scope Note</p>
+          <p className="mt-0.5 text-sky-800 leading-relaxed">
+            The baseline accessibility model currently evaluates proximity using <strong>8 facility-level coordinates</strong> verified from official portals (District Hospital, Sub District Hospital, Rural Hospitals, and Primary Health Centres). 68 public facilities exist in the district directory; facilities lacking verified facility-level coordinates are excluded from straight-line modeling to ensure data fidelity. Travel times are <strong>Not modeled</strong> in baseline v0.3.
+          </p>
         </div>
       </div>
 
@@ -140,14 +184,14 @@ export const AreaAnalysis = () => {
                 </span>
                 <h2 className="text-2xl font-black text-slate-900 flex items-center gap-2 mt-0.5">
                   <MapPin size={24} className="text-sky-600 shrink-0" />
-                  <span>{selectedVillage.name}</span>
+                  <span>{name}</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-1 font-mono">
-                  Coordinates: {selectedVillage.lat.toFixed(4)}° N, {selectedVillage.lng.toFixed(4)}° E
+                  Taluka: <strong className="text-slate-700 font-sans">{subdistrict}</strong> • {lat.toFixed(4)}° N, {lng.toFixed(4)}° E
                 </p>
               </div>
 
-              <StatusBadge status={selectedVillage.accessibilityCategory} size="md" />
+              <StatusBadge status={category} size="md" />
             </div>
 
             {/* Visual Accessibility Score Gauge */}
@@ -179,7 +223,7 @@ export const AreaAnalysis = () => {
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <span className="text-3xl font-black tracking-tight text-slate-900">
-                    {selectedVillage.accessibilityScore}
+                    {cai.toFixed(1)}
                   </span>
                   <span className="text-[10px] uppercase font-bold text-slate-400">
                     out of 100
@@ -189,10 +233,10 @@ export const AreaAnalysis = () => {
 
               <div className="mt-3">
                 <p className={`text-xs font-bold ${scoreTheme.text}`}>
-                  {selectedVillage.accessibilityCategory} Healthcare Accessibility Index
+                  {category} Core Accessibility Index (CAI)
                 </p>
                 <p className="text-[11px] text-slate-500 mt-0.5 max-w-xs">
-                  Composite rating weighted by distance, road terrain friction, and facility medical capabilities.
+                  Straight-line composite proximity score across primary, secondary, and referral facility tiers.
                 </p>
               </div>
             </div>
@@ -202,202 +246,229 @@ export const AreaAnalysis = () => {
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                 <span className="text-[10px] font-bold text-slate-400 uppercase">Population</span>
                 <p className="text-lg font-bold text-slate-900 mt-0.5">
-                  {selectedVillage.population.toLocaleString()}
+                  {population.toLocaleString()}
                 </p>
-                <span className="text-[10px] text-slate-500">{selectedVillage.households} Households</span>
+                <span className="text-[10px] text-slate-500">{households.toLocaleString()} Households</span>
               </div>
 
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Road & Terrain</span>
-                <p className="text-xs font-bold text-slate-800 mt-0.5 truncate">
-                  {selectedVillage.terrainType.split('/')[0]}
+                <span className="text-[10px] font-bold text-slate-400 uppercase">Road Connectivity</span>
+                <p className="text-lg font-bold text-slate-900 mt-0.5">
+                  {roadIndex.toFixed(1)} <span className="text-xs font-normal text-slate-400">/ 100</span>
                 </p>
-                <span className="text-[10px] text-slate-500 truncate block">{selectedVillage.roadCondition.split('/')[0]}</span>
-              </div>
-
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Distance to Facility</span>
-                <p className="text-lg font-bold text-sky-900 mt-0.5">
-                  {selectedVillage.distance} km
-                </p>
-                <span className="text-[10px] text-slate-500">Euclidean & Road avg</span>
+                <span className="text-[10px] text-slate-500 truncate block">
+                  {safeVillage.roadDataComplete ? 'Road survey complete' : 'Partial road coverage'}
+                </span>
               </div>
 
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                 <span className="text-[10px] font-bold text-slate-400 uppercase">Est. Travel Time</span>
-                <p className="text-lg font-bold text-amber-900 mt-0.5">
-                  {selectedVillage.travelTime} min
+                <p className="text-xs font-bold text-amber-900 mt-1">
+                  Travel time: Not modeled
                 </p>
-                <span className="text-[10px] text-slate-500">{selectedVillage.publicTransportFrequency}</span>
+                <span className="text-[10px] text-slate-500">Euclidean distance baseline</span>
+              </div>
+
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                <span className="text-[10px] font-bold text-slate-400 uppercase">Pop-Weighted Deficit</span>
+                <p className="text-lg font-bold text-rose-800 mt-0.5">
+                  {popDeficit.toFixed(1)}
+                </p>
+                <span className="text-[10px] text-slate-500">Pop × (100 - CAI) / 100</span>
               </div>
             </div>
           </div>
 
-          {/* Quick Summary Note */}
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600">
-            <span className="font-bold text-slate-800">Geospatial Note: </span>
-            {selectedVillage.summaryNote}
-          </div>
+          {/* Navigation Action */}
+          <button
+            onClick={() => setCurrentTab('map', safeVillage.id, 'village')}
+            className="w-full mt-4 py-2.5 bg-tealhealth-700 hover:bg-tealhealth-800 text-white rounded-xl text-xs font-semibold shadow-xs transition-colors flex items-center justify-center gap-2"
+          >
+            <Navigation size={14} />
+            <span>Locate {name} on Geospatial Map</span>
+          </button>
 
         </div>
 
-        {/* Right Column: Nearest Healthcare Facility & Factors Breakdown (7 Cols) */}
+        {/* Right Column: Nearest Healthcare Facilities & Metrics Breakdown (7 Cols) */}
         <div className="lg:col-span-7 space-y-6">
           
-          {/* Nearest Healthcare Facility Card */}
+          {/* Nearest Healthcare Facilities Multi-Tier Card */}
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-card space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-tealhealth-800 bg-tealhealth-50 px-2 py-0.5 rounded border border-tealhealth-200">
-                  Primary Serving Healthcare Centre
-                </span>
-                <h3 className="text-lg font-bold text-slate-900 mt-1 flex items-center gap-2">
-                  <Building2 size={20} className="text-tealhealth-700 shrink-0" />
-                  <span>{nearestFacility.name}</span>
-                </h3>
-              </div>
-              <div className="flex items-center gap-2">
-                <FacilityTypeBadge type={nearestFacility.type} />
-                <StatusBadge status={nearestFacility.status} size="sm" />
-              </div>
+            <div className="border-b border-slate-100 pb-3">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-tealhealth-800 bg-tealhealth-50 px-2 py-0.5 rounded border border-tealhealth-200">
+                Multi-Tier Healthcare Proximity
+              </span>
+              <h3 className="text-lg font-bold text-slate-900 mt-1 flex items-center gap-2">
+                <Building2 size={20} className="text-tealhealth-700 shrink-0" />
+                <span>Nearest Serving Public Facilities</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Straight-line transit distances and proximity scores evaluated against modeled district infrastructure.
+              </p>
             </div>
 
-            {/* Facility specs for this village */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs text-slate-700">
-              <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Transit Distance</span>
-                <p className="font-bold text-sky-800 text-sm mt-0.5">{selectedVillage.distance} km</p>
-              </div>
-              <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Transit Time</span>
-                <p className="font-bold text-amber-800 text-sm mt-0.5">{selectedVillage.travelTime} min</p>
-              </div>
-              <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Inpatient Beds</span>
-                <p className="font-bold text-tealhealth-800 text-sm mt-0.5">{nearestFacility.bedCapacity} Beds</p>
-              </div>
-              <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
-                <span className="text-[10px] text-slate-400 font-bold uppercase">Doctors on Staff</span>
-                <p className="font-bold text-slate-900 text-sm mt-0.5">{nearestFacility.doctorCount} Doctors</p>
-              </div>
-            </div>
-
-            {/* Medical Services Available for this Village */}
-            <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
-                  <Sparkles size={14} className="text-tealhealth-700" />
-                  Services Accessible within Immediate Range
-                </span>
-                <span className="text-[10px] text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">
-                  {selectedVillage.availableServicesWithin5km.length} Categories
-                </span>
-              </div>
+            {/* 3 Facility Tiers */}
+            <div className="space-y-3">
               
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                {selectedVillage.availableServicesWithin5km.map((srv, idx) => (
-                  <div key={idx} className="flex items-start gap-1.5 p-2 bg-white rounded-lg border border-slate-200/80">
-                    <CheckCircle2 size={14} className="text-emerald-600 shrink-0 mt-0.5" />
-                    <span className="text-slate-800 font-medium text-[11px]">{srv}</span>
-                  </div>
-                ))}
+              {/* Primary Facility */}
+              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <span className="text-[10px] font-bold uppercase text-sky-800 bg-sky-100/70 px-2 py-0.5 rounded">
+                    Primary Tier (PHC)
+                  </span>
+                  <h4 className="text-sm font-bold text-slate-900 mt-1">
+                    {safeVillage.nearestPrimaryFacility || 'Not Assigned'}
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Straight-line distance: <strong className="text-slate-800">{primaryDist.toFixed(1)} km</strong> • Proximity Score: <strong className="text-tealhealth-800">{primaryScore.toFixed(1)}/100</strong>
+                  </p>
+                </div>
+                {primaryFacilityObj && (
+                  <button
+                    onClick={() => setCurrentTab('map', primaryFacilityObj.id, 'facility')}
+                    className="shrink-0 px-3 py-1.5 bg-white hover:bg-slate-100 text-tealhealth-800 rounded-lg font-semibold text-xs border border-slate-200 transition-colors flex items-center gap-1.5"
+                  >
+                    <span>View on Map</span>
+                    <ExternalLink size={12} />
+                  </button>
+                )}
               </div>
 
-              {/* Unmet needs */}
-              {selectedVillage.unmetNeeds.length > 0 && (
-                <div className="mt-3 pt-3 border-t border-slate-200">
-                  <span className="text-[10px] font-bold text-rose-700 uppercase tracking-wider block mb-1.5">
-                    Unmet Healthcare Needs / Gaps at Village Level
+              {/* Secondary Facility */}
+              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <span className="text-[10px] font-bold uppercase text-emerald-800 bg-emerald-100/70 px-2 py-0.5 rounded">
+                    Secondary Tier (RH / SDH)
                   </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {selectedVillage.unmetNeeds.map((unmet, i) => (
-                      <span key={i} className="text-[10px] bg-rose-50 text-rose-800 px-2 py-0.5 rounded-md border border-rose-200 font-medium">
-                        ⚠️ {unmet}
-                      </span>
-                    ))}
-                  </div>
+                  <h4 className="text-sm font-bold text-slate-900 mt-1">
+                    {safeVillage.nearestSecondaryFacility || 'Not Assigned'}
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Straight-line distance: <strong className="text-slate-800">{secondaryDist.toFixed(1)} km</strong> • Proximity Score: <strong className="text-tealhealth-800">{secondaryScore.toFixed(1)}/100</strong>
+                  </p>
                 </div>
-              )}
-            </div>
+                {secondaryFacilityObj && (
+                  <button
+                    onClick={() => setCurrentTab('map', secondaryFacilityObj.id, 'facility')}
+                    className="shrink-0 px-3 py-1.5 bg-white hover:bg-slate-100 text-tealhealth-800 rounded-lg font-semibold text-xs border border-slate-200 transition-colors flex items-center gap-1.5"
+                  >
+                    <span>View on Map</span>
+                    <ExternalLink size={12} />
+                  </button>
+                )}
+              </div>
 
-            {/* Inspect Facility Button */}
-            <button
-              onClick={() => openFacilityModal(nearestFacility)}
-              className="w-full py-2 bg-tealhealth-700 hover:bg-tealhealth-800 text-white rounded-xl text-xs font-semibold shadow-sm transition-colors flex items-center justify-center gap-1.5"
-            >
-              <Sparkles size={14} />
-              <span>Inspect All Medical Services Offered at {nearestFacility.shortName}</span>
-            </button>
+              {/* Referral Facility */}
+              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <span className="text-[10px] font-bold uppercase text-purple-800 bg-purple-100/70 px-2 py-0.5 rounded">
+                    District Referral Tier (DH)
+                  </span>
+                  <h4 className="text-sm font-bold text-slate-900 mt-1">
+                    {safeVillage.nearestReferralFacility || 'Not Assigned'}
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Straight-line distance: <strong className="text-slate-800">{referralDist.toFixed(1)} km</strong>
+                  </p>
+                </div>
+                {referralFacilityObj && (
+                  <button
+                    onClick={() => setCurrentTab('map', referralFacilityObj.id, 'facility')}
+                    className="shrink-0 px-3 py-1.5 bg-white hover:bg-slate-100 text-tealhealth-800 rounded-lg font-semibold text-xs border border-slate-200 transition-colors flex items-center gap-1.5"
+                  >
+                    <span>View on Map</span>
+                    <ExternalLink size={12} />
+                  </button>
+                )}
+              </div>
+
+            </div>
           </div>
 
-          {/* Accessibility Factors Breakdown (Radar & Bars) */}
+          {/* Measurable Spatial Accessibility Dimensions */}
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-card">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-2">
               <div>
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <Layers size={18} className="text-tealhealth-700" />
-                  <span>Accessibility Factor Deconstruction</span>
+                  <span>Measurable Accessibility Indicators</span>
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Evaluation across the 5 core dimensions of spatial healthcare access
+                  Individual spatial and demographic metrics evaluated for this settlement
                 </p>
               </div>
-              <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
-                Factor Weighting 0-100
-              </span>
             </div>
 
-            {/* Progress Bars for 5 Factors */}
-            <div className="space-y-3 text-xs">
+            {/* Metric Clarification Note */}
+            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-600 my-3">
+              <span className="font-semibold text-slate-800">Indicator Methodology Note: </span>
+              The Core Accessibility Index (CAI) synthesizes proximity across primary (50%), secondary (30%), and referral (20%) facility tiers. Road Connectivity Index and Population-Weighted Deficit are distinct, independent indicators and not internal factors of the CAI calculation.
+            </div>
+
+            {/* Progress Bars for Measurable Metrics */}
+            <div className="space-y-3.5 text-xs">
+              
               <div>
                 <div className="flex justify-between font-semibold text-slate-700 mb-1">
-                  <span>1. Distance Proximity Factor</span>
-                  <span className="text-tealhealth-800 font-bold">{selectedVillage.factors.distanceScore}/100</span>
+                  <span>1. Core Accessibility Index (CAI)</span>
+                  <span className="text-tealhealth-800 font-bold">{cai.toFixed(1)} / 100</span>
                 </div>
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div className="bg-tealhealth-600 h-full rounded-full" style={{ width: `${selectedVillage.factors.distanceScore}%` }}></div>
+                  <div className="bg-tealhealth-600 h-full rounded-full" style={{ width: `${Math.min(Math.max(cai, 0), 100)}%` }}></div>
                 </div>
+                <span className="text-[11px] text-slate-400">Baseline composite score (Primary 50% + Secondary 30% + Referral 20%)</span>
               </div>
 
               <div>
                 <div className="flex justify-between font-semibold text-slate-700 mb-1">
-                  <span>2. Travel Time & Speed Factor</span>
-                  <span className="text-sky-800 font-bold">{selectedVillage.factors.travelTimeScore}/100</span>
+                  <span>2. Primary Access Score</span>
+                  <span className="text-sky-800 font-bold">{primaryScore.toFixed(1)} / 100</span>
                 </div>
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div className="bg-sky-600 h-full rounded-full" style={{ width: `${selectedVillage.factors.travelTimeScore}%` }}></div>
+                  <div className="bg-sky-600 h-full rounded-full" style={{ width: `${Math.min(Math.max(primaryScore, 0), 100)}%` }}></div>
                 </div>
+                <span className="text-[11px] text-slate-400">Exponential distance decay to nearest PHC ({primaryDist.toFixed(1)} km)</span>
               </div>
 
               <div>
                 <div className="flex justify-between font-semibold text-slate-700 mb-1">
-                  <span>3. Facility Capability & Service Tier</span>
-                  <span className="text-emerald-800 font-bold">{selectedVillage.factors.facilityCapabilityScore}/100</span>
+                  <span>3. Secondary Access Score</span>
+                  <span className="text-emerald-800 font-bold">{secondaryScore.toFixed(1)} / 100</span>
                 </div>
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div className="bg-emerald-600 h-full rounded-full" style={{ width: `${selectedVillage.factors.facilityCapabilityScore}%` }}></div>
+                  <div className="bg-emerald-600 h-full rounded-full" style={{ width: `${Math.min(Math.max(secondaryScore, 0), 100)}%` }}></div>
                 </div>
+                <span className="text-[11px] text-slate-400">Exponential distance decay to nearest RH/SDH ({secondaryDist.toFixed(1)} km)</span>
               </div>
 
               <div>
                 <div className="flex justify-between font-semibold text-slate-700 mb-1">
-                  <span>4. Road Connectivity & Seasonal Resilience</span>
-                  <span className="text-amber-800 font-bold">{selectedVillage.factors.connectivityScore}/100</span>
+                  <span>4. Road Connectivity Index</span>
+                  <span className="text-amber-800 font-bold">{roadIndex.toFixed(1)} / 100</span>
                 </div>
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div className="bg-amber-500 h-full rounded-full" style={{ width: `${selectedVillage.factors.connectivityScore}%` }}></div>
+                  <div className="bg-amber-500 h-full rounded-full" style={{ width: `${Math.min(Math.max(roadIndex, 0), 100)}%` }}></div>
                 </div>
+                <span className="text-[11px] text-slate-400">
+                  Road network integration ({safeVillage.roadDataComplete ? 'Complete survey' : 'Partial road survey'})
+                </span>
               </div>
 
               <div>
                 <div className="flex justify-between font-semibold text-slate-700 mb-1">
-                  <span>5. Population Pressure Factor</span>
-                  <span className="text-purple-800 font-bold">{selectedVillage.factors.populationPressureScore}/100</span>
+                  <span>5. Population-Weighted Accessibility Deficit</span>
+                  <span className="text-purple-800 font-bold">{popDeficit.toFixed(1)}</span>
                 </div>
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div className="bg-purple-600 h-full rounded-full" style={{ width: `${selectedVillage.factors.populationPressureScore}%` }}></div>
+                  <div 
+                    className="bg-purple-600 h-full rounded-full" 
+                    style={{ width: `${Math.min(Math.max((popDeficit / 2500) * 100, 0), 100)}%` }}
+                  ></div>
                 </div>
+                <span className="text-[11px] text-slate-400">Demographic burden index: Population ({population.toLocaleString()}) × (100 - CAI) / 100</span>
               </div>
+
             </div>
 
           </div>
@@ -415,7 +486,7 @@ export const AreaAnalysis = () => {
               <span>Multi-Village Comparative Accessibility Benchmark</span>
             </h3>
             <p className="text-xs text-slate-500">
-              Compare accessibility scores and distance friction across selected rural communities.
+              Compare accessibility scores and facility transit distances across selected Buldhana rural settlements.
             </p>
           </div>
 
@@ -448,27 +519,32 @@ export const AreaAnalysis = () => {
             >
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
               <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748b' }} />
+              <YAxis domain={[0, 'auto']} tick={{ fontSize: 11, fill: '#64748b' }} />
               <Tooltip 
                 formatter={(value, name) => [
-                  name === 'score' ? `${value}/100` : `${value} km`, 
-                  name === 'score' ? 'Accessibility Score' : 'Distance'
+                  name.includes('Index') ? `${value} / 100` : `${value} km`, 
+                  name
                 ]}
               />
-              <Bar dataKey="score" name="Accessibility Score (0-100)" fill="#0d9488" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="distance" name="Distance (km)" fill="#38bdf8" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="cai" name="Core Accessibility Index (0-100)" fill="#0d9488" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="primaryDist" name="Primary Facility Distance (km)" fill="#38bdf8" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="referralDist" name="Referral Facility Distance (km)" fill="#f59e0b" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
-        <div className="mt-3 flex items-center justify-center gap-6 text-xs text-slate-600">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-600">
           <span className="flex items-center gap-1.5">
             <span className="w-3 h-3 rounded-xs bg-tealhealth-600"></span>
-            <span>Accessibility Score (Index)</span>
+            <span>Core Accessibility Index (CAI)</span>
           </span>
           <span className="flex items-center gap-1.5">
             <span className="w-3 h-3 rounded-xs bg-sky-400"></span>
-            <span>Distance to Facility (km)</span>
+            <span>Primary Distance (km)</span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-xs bg-amber-500"></span>
+            <span>District Referral Distance (km)</span>
           </span>
         </div>
       </div>

@@ -10,9 +10,11 @@ import {
   Stethoscope
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { BULDHANA_DISTRICT_METRICS } from '../../data/buldhanaData';
 
 export const Sidebar = ({ mobileOpen, onMobileClose }) => {
-  const { currentTab, setCurrentTab } = useApp();
+  const { currentTab, setCurrentTab, districtMetrics } = useApp();
+  const priorityVillageCount = districtMetrics?.priorityVillageCount ?? BULDHANA_DISTRICT_METRICS.priorityVillageCount;
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: null },
@@ -108,13 +110,13 @@ export const Sidebar = ({ mobileOpen, onMobileClose }) => {
             <span>Priority Attention</span>
           </div>
           <p className="text-slate-600 text-[11px] leading-relaxed">
-            3 remote villages (Morbe, Khadki, Navli) need urgent mobile medical scheduling.
+            {priorityVillageCount} villages fall within the bottom accessibility quartile in the current baseline.
           </p>
           <button 
             onClick={() => handleNavClick('reports')}
             className="mt-2 text-[11px] font-semibold text-amber-800 hover:text-amber-900 hover:underline inline-flex items-center gap-1"
           >
-            Review Recommendations →
+            Review Spatial Findings →
           </button>
         </div>
 
