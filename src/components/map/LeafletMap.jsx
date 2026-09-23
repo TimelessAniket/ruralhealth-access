@@ -54,8 +54,8 @@ export const LeafletMap = ({
   const [showBuffers, setShowBuffers] = useState(false);
   const [showVillages, setShowVillages] = useState(true);
   const [showFacilities, setShowFacilities] = useState(true);
-  const [mapCenter, setMapCenter] = useState([16.3950, 73.3950]);
-  const [mapZoom, setMapZoom] = useState(12);
+  const [mapCenter, setMapCenter] = useState([20.5300, 76.2800]); // Buldhana, Maharashtra
+  const [mapZoom, setMapZoom] = useState(10);
 
   // Filter facilities
   const filteredFacilities = facilities.filter(f => {
@@ -80,8 +80,8 @@ export const LeafletMap = ({
   };
 
   const resetView = () => {
-    setMapCenter([16.3950, 73.3950]);
-    setMapZoom(12);
+    setMapCenter([20.5300, 76.2800]);
+    setMapZoom(10);
   };
 
   return (
@@ -141,10 +141,14 @@ export const LeafletMap = ({
       >
         <MapController selectedPosition={mapCenter} zoom={mapZoom} />
 
-        {/* Clean CartoDB Voyager Tile Layer */}
+        {/* Authenticated CARTO Voyager Tile Layer */}
         <TileLayer
           attribution='&copy; <a href="https://carto.com/">CartoDB</a> &copy; OpenStreetMap contributors'
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+          url={
+            import.meta.env.VITE_CARTO_API_KEY
+              ? `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${import.meta.env.VITE_CARTO_API_KEY}`
+              : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+          }
         />
 
         {/* 5km Buffer Catchment Circles around Primary/Secondary Facilities */}
