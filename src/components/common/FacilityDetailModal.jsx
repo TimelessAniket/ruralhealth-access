@@ -2,38 +2,27 @@ import React, { useState } from 'react';
 import { 
   X, 
   Building2, 
-  Stethoscope, 
-  Clock, 
-  Bed, 
-  Users, 
-  Phone, 
   MapPin, 
-  CheckCircle, 
   Ambulance, 
   ShieldCheck, 
-  Activity,
-  Layers,
-  Sparkles,
-  Award,
-  AlertCircle
+  Compass, 
+  ExternalLink,
+  Info,
+  CheckCircle2
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { StatusBadge, FacilityTypeBadge } from './StatusBadge';
 
 export const FacilityDetailModal = () => {
   const { facilityModalData, closeFacilityModal, setCurrentTab } = useApp();
-  const [activeTab, setActiveTab] = useState('services'); // 'services' | 'infrastructure' | 'catchment'
+  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'provenance'
 
   if (!facilityModalData) return null;
 
   const facility = facilityModalData;
 
-  // Group medical services by category
-  const servicesByCategory = facility.medicalServices.reduce((acc, curr) => {
-    acc[curr.category] = acc[curr.category] || [];
-    acc[curr.category].push(curr);
-    return acc;
-  }, {});
+  const latFormatted = typeof facility.lat === 'number' ? facility.lat.toFixed(5) : (facility.lat || 'N/A');
+  const lngFormatted = typeof facility.lng === 'number' ? facility.lng.toFixed(5) : (facility.lng || 'N/A');
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
@@ -54,9 +43,11 @@ export const FacilityDetailModal = () => {
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <FacilityTypeBadge type={facility.type} />
             <StatusBadge status={facility.status} size="sm" />
-            <span className="text-xs bg-white/15 px-2.5 py-0.5 rounded-md text-tealhealth-100 font-medium">
-              {facility.tierLevel}
-            </span>
+            {facility.analysisReady && (
+              <span className="text-xs bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-0.5 rounded-md font-medium">
+                Analysis Ready
+              </span>
+            )}
           </div>
 
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
@@ -64,50 +55,45 @@ export const FacilityDetailModal = () => {
             <span>{facility.name}</span>
           </h2>
 
-          <div className="flex flex-wrap items-center gap-y-2 gap-x-4 mt-3 text-xs text-tealhealth-100/90">
+          <div className="flex flex-wrap items-center gap-y-1.5 gap-x-4 mt-3 text-xs text-tealhealth-100/90">
             <span className="flex items-center gap-1.5">
-              <MapPin size={14} className="text-tealhealth-300" />
-              Area: <strong className="text-white">{facility.villageArea}</strong>
+              <MapPin size={14} className="text-tealhealth-300 shrink-0" />
+              Taluka / Area: <strong className="text-white">{facility.villageArea || 'Not specified'}</strong>
             </span>
-            <span className="flex items-center gap-1.5">
-              <Clock size={14} className="text-tealhealth-300" />
-              Hours: <strong className="text-white">{facility.operationalHours}</strong>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Phone size={14} className="text-tealhealth-300" />
-              {facility.contactPhone}
-            </span>
+            <span className="text-tealhealth-400 hidden sm:inline">•</span>
+            <span>Short Type: <strong className="text-white">{facility.shortType || 'Public'}</strong></span>
+            <span className="text-tealhealth-400 hidden sm:inline">•</span>
+            <span className="font-mono text-tealhealth-200">ID: {facility.id}</span>
           </div>
         </div>
 
         {/* Quick Highlights Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 bg-slate-50 border-b border-slate-200 divide-x divide-slate-200 text-center py-3">
           <div className="px-3">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Bed Capacity</p>
-            <p className="text-lg font-bold text-slate-800 mt-0.5 flex items-center justify-center gap-1">
-              <Bed size={16} className="text-tealhealth-700" />
-              {facility.bedCapacity} Beds
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Govt Ambulances</p>
+            <p className="text-lg font-bold text-tealhealth-800 mt-0.5 flex items-center justify-center gap-1">
+              <Ambulance size={16} className="text-tealhealth-700" />
+              {facility.governmentAmbulances ?? 0}
             </p>
           </div>
           <div className="px-3">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Medical Doctors</p>
-            <p className="text-lg font-bold text-slate-800 mt-0.5 flex items-center justify-center gap-1">
-              <Stethoscope size={16} className="text-tealhealth-700" />
-              {facility.doctorCount} Doctors
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">108 MEMS Fleet</p>
+            <p className="text-lg font-bold text-emerald-700 mt-0.5 flex items-center justify-center gap-1">
+              <Ambulance size={16} className="text-emerald-600" />
+              {facility.mems108Ambulances ?? 0}
             </p>
           </div>
           <div className="px-3">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Nursing / Staff</p>
-            <p className="text-lg font-bold text-slate-800 mt-0.5 flex items-center justify-center gap-1">
-              <Users size={16} className="text-tealhealth-700" />
-              {facility.nurseStaffCount} Staff
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Coordinate Level</p>
+            <p className="text-xs font-bold text-slate-800 mt-1 font-mono">
+              {facility.coordinateStatus || 'Baseline'}
             </p>
           </div>
           <div className="px-3">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ambulance Link</p>
-            <p className="text-lg font-bold text-slate-800 mt-0.5 flex items-center justify-center gap-1">
-              <Ambulance size={16} className={facility.ambulanceAvailable ? "text-emerald-600" : "text-slate-400"} />
-              {facility.ambulanceAvailable ? "108 Active" : "On Call"}
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Confidence</p>
+            <p className="text-xs font-bold text-emerald-700 mt-1 flex items-center justify-center gap-1 capitalize">
+              <ShieldCheck size={14} />
+              {facility.coordinateConfidence || 'Verified'}
             </p>
           </div>
         </div>
@@ -115,136 +101,206 @@ export const FacilityDetailModal = () => {
         {/* Tabs Bar */}
         <div className="flex border-b border-slate-200 px-6 bg-white">
           <button
-            onClick={() => setActiveTab('services')}
+            onClick={() => setActiveTab('overview')}
             className={`py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
-              activeTab === 'services'
+              activeTab === 'overview'
                 ? 'border-tealhealth-700 text-tealhealth-800'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <Activity size={16} />
-            Medical Services Offered ({facility.medicalServices.length})
+            <Building2 size={16} />
+            Facility Specifications & Logistics
           </button>
           <button
-            onClick={() => setActiveTab('infrastructure')}
+            onClick={() => setActiveTab('provenance')}
             className={`py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
-              activeTab === 'infrastructure'
+              activeTab === 'provenance'
                 ? 'border-tealhealth-700 text-tealhealth-800'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <Layers size={16} />
-            Facility Specifications
-          </button>
-          <button
-            onClick={() => setActiveTab('catchment')}
-            className={`py-3 px-4 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 ${
-              activeTab === 'catchment'
-                ? 'border-tealhealth-700 text-tealhealth-800'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <MapPin size={16} />
-            Catchment Coverage ({facility.coverageVillages.length} Villages)
+            <Compass size={16} />
+            Geospatial Provenance & Verification
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 max-h-[50vh] overflow-y-auto bg-white">
-          {activeTab === 'services' && (
-            <div className="space-y-5">
-              <div className="bg-tealhealth-50/60 p-3.5 rounded-xl border border-tealhealth-200/70 text-xs text-tealhealth-900 flex items-start gap-2.5">
-                <Sparkles size={18} className="text-tealhealth-700 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-bold">Comprehensive Medical Services Portfolio</p>
-                  <p className="text-tealhealth-800 text-[11px] mt-0.5">
-                    Below is the verified catalogue of public healthcare and clinical interventions operational at {facility.name}.
-                  </p>
-                </div>
-              </div>
-
-              {Object.entries(servicesByCategory).map(([category, items]) => (
-                <div key={category} className="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                  <div className="bg-slate-100/80 px-4 py-2 border-b border-slate-200 flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-800 tracking-wide uppercase">{category}</span>
-                    <span className="text-[10px] font-semibold bg-white text-slate-600 px-2 py-0.5 rounded border border-slate-200">
-                      {items.length} {items.length === 1 ? 'Service' : 'Services'}
-                    </span>
-                  </div>
-                  <div className="divide-y divide-slate-100">
-                    {items.map((srv, idx) => (
-                      <div key={idx} className="p-3 hover:bg-slate-50 flex items-start justify-between gap-3 text-xs">
-                        <div className="flex items-start gap-2">
-                          <CheckCircle size={15} className="text-emerald-600 shrink-0 mt-0.5" />
-                          <div>
-                            <p className="font-semibold text-slate-800">{srv.name}</p>
-                          </div>
-                        </div>
-                        <span className="shrink-0 text-[11px] font-medium text-tealhealth-700 bg-tealhealth-50 px-2 py-0.5 rounded border border-tealhealth-200">
-                          {srv.availability}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {activeTab === 'infrastructure' && (
+        <div className="p-6 max-h-[50vh] overflow-y-auto bg-white space-y-4">
+          {activeTab === 'overview' && (
             <div className="space-y-4">
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Overview & Summary</h4>
-                <p className="text-xs text-slate-700 leading-relaxed">{facility.description}</p>
-              </div>
-
+              
+              {/* Core Facility Specifications */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3.5 border border-slate-200 rounded-xl">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase">Tier Classification</span>
-                  <p className="font-semibold text-slate-800 mt-1">{facility.tierLevel}</p>
+                <div className="p-3.5 border border-slate-200 rounded-xl bg-slate-50/50">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Facility Classification</span>
+                  <p className="font-bold text-slate-800 mt-1 text-sm">{facility.type}</p>
+                  <span className="text-[11px] text-slate-500">Short Code: {facility.shortType || 'N/A'}</span>
                 </div>
-                <div className="p-3.5 border border-slate-200 rounded-xl">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase">Average Daily Patient Inflow</span>
-                  <p className="font-semibold text-slate-800 mt-1">~{facility.averageDailyFootfall} Outpatients / Day</p>
+
+                <div className="p-3.5 border border-slate-200 rounded-xl bg-slate-50/50">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Taluka / Operational Area</span>
+                  <p className="font-bold text-slate-800 mt-1 text-sm">{facility.villageArea || 'Not specified'}</p>
+                  <span className="text-[11px] text-slate-500">District: Buldhana</span>
                 </div>
-                <div className="p-3.5 border border-slate-200 rounded-xl">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase">Year Established</span>
-                  <p className="font-semibold text-slate-800 mt-1">{facility.establishedYear}</p>
+
+                <div className="p-3.5 border border-slate-200 rounded-xl bg-slate-50/50">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Baseline Modeling Status</span>
+                  <p className="font-bold text-tealhealth-800 mt-1 text-sm">{facility.status}</p>
+                  <span className="text-[11px] text-slate-500">
+                    {facility.analysisReady ? 'Active in spatial model (1 of 8 modeled)' : 'Excluded from model'}
+                  </span>
                 </div>
-                <div className="p-3.5 border border-slate-200 rounded-xl">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase">Accessibility Rating</span>
-                  <p className="font-semibold text-slate-800 mt-1">{facility.accessibilityScore}/100 ({facility.status})</p>
+
+                <div className="p-3.5 border border-slate-200 rounded-xl bg-slate-50/50">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Registry Identifier</span>
+                  <p className="font-mono font-bold text-slate-800 mt-1 text-sm">{facility.id}</p>
+                  <span className="text-[11px] text-slate-500">Official district directory entry</span>
                 </div>
               </div>
+
+              {/* Ambulance Fleet Details */}
+              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                  <Ambulance size={15} className="text-tealhealth-700" />
+                  <span>Ambulance Logistics & Emergency Fleet</span>
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs">
+                  <div className="p-3 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
+                    <div>
+                      <span className="font-semibold text-slate-800 block">Government Ambulances</span>
+                      <span className="text-[11px] text-slate-500">Department of Health & Family Welfare</span>
+                    </div>
+                    <span className="text-xl font-black text-tealhealth-800 font-mono">
+                      {facility.governmentAmbulances ?? 0}
+                    </span>
+                  </div>
+                  <div className="p-3 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
+                    <div>
+                      <span className="font-semibold text-slate-800 block">MEMS 108 Emergency Units</span>
+                      <span className="text-[11px] text-slate-500">Maharashtra Emergency Medical Services</span>
+                    </div>
+                    <span className="text-xl font-black text-emerald-700 font-mono">
+                      {facility.mems108Ambulances ?? 0}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Clinical Attributes Policy Disclaimer */}
+              <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200 text-xs text-slate-600 flex items-start gap-2.5">
+                <Info size={16} className="text-slate-400 shrink-0 mt-0.5" />
+                <p className="text-[11px] leading-relaxed">
+                  Clinical operational metrics (such as inpatient bed quotas, doctor and nursing staffing counts, specialized clinical procedures, operating hours, and contact phone numbers) are not recorded in the baseline district inventory and are omitted in accordance with data integrity guidelines.
+                </p>
+              </div>
+
             </div>
           )}
 
-          {activeTab === 'catchment' && (
+          {activeTab === 'provenance' && (
             <div className="space-y-4">
-              <p className="text-xs text-slate-600 leading-relaxed">
-                This facility acts as the primary or secondary public healthcare service provider for the following rural settlements:
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {facility.coverageVillages.map((vlg, i) => (
-                  <div key={i} className="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-800 flex items-center gap-2">
-                      <MapPin size={14} className="text-tealhealth-700" />
-                      {vlg}
-                    </span>
-                    <span className="text-[10px] text-tealhealth-800 font-medium bg-tealhealth-100 px-2 py-0.5 rounded">
-                      In Catchment
-                    </span>
-                  </div>
-                ))}
+              
+              {/* Coordinates Overview */}
+              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1">
+                  Baseline Facility Coordinates
+                </span>
+                <p className="font-mono text-base font-bold text-slate-900">
+                  {latFormatted}° N, {lngFormatted}° E
+                </p>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Baseline facility-level coordinate verified from official government portal records.
+                </p>
               </div>
+
+              {/* Provenance Metadata Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div className="p-3.5 border border-slate-200 rounded-xl bg-slate-50/50">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Coordinate Status</span>
+                  <p className="font-mono font-semibold text-slate-800 mt-1">
+                    {facility.coordinateStatus || 'Baseline'}
+                  </p>
+                  <span className="text-[10px] text-slate-400">Position granularity</span>
+                </div>
+
+                <div className="p-3.5 border border-slate-200 rounded-xl bg-slate-50/50">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Confidence Level</span>
+                  <p className="font-semibold text-emerald-700 mt-1 capitalize flex items-center gap-1">
+                    <ShieldCheck size={14} />
+                    {facility.coordinateConfidence || 'Verified'}
+                  </p>
+                  <span className="text-[10px] text-slate-400">Accuracy classification</span>
+                </div>
+
+                <div className="p-3.5 border border-slate-200 rounded-xl bg-slate-50/50">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Analysis Ready</span>
+                  <p className="font-semibold text-slate-800 mt-1 flex items-center gap-1">
+                    <CheckCircle2 size={14} className="text-tealhealth-700" />
+                    {facility.analysisReady ? 'Verified' : 'Pending'}
+                  </p>
+                  <span className="text-[10px] text-slate-400">Baseline inclusion</span>
+                </div>
+              </div>
+
+              {/* Provenance Source */}
+              <div className="p-3.5 border border-slate-200 rounded-xl text-xs space-y-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase">Coordinate Provenance Source</span>
+                <p className="font-medium text-slate-800 text-xs">
+                  {facility.coordinateSource || 'Government portal record'}
+                </p>
+              </div>
+
+              {/* External Verification Links */}
+              <div className="space-y-2 pt-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  Official Verification Links
+                </span>
+
+                {facility.officialSourceUrl && (
+                  <a
+                    href={facility.officialSourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full p-3 bg-white hover:bg-slate-50 text-slate-800 rounded-xl border border-slate-200 font-semibold text-xs flex items-center justify-between transition-colors shadow-xs"
+                  >
+                    <span className="flex items-center gap-2">
+                      <ExternalLink size={14} className="text-tealhealth-700" />
+                      <span>Official Government Facility Registry</span>
+                    </span>
+                    <span className="text-[11px] text-tealhealth-700 font-bold">Open Registry →</span>
+                  </a>
+                )}
+
+                {facility.coordinateSourceUrl && (
+                  <a
+                    href={facility.coordinateSourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full p-3 bg-white hover:bg-slate-50 text-slate-800 rounded-xl border border-slate-200 font-semibold text-xs flex items-center justify-between transition-colors shadow-xs"
+                  >
+                    <span className="flex items-center gap-2">
+                      <ExternalLink size={14} className="text-emerald-700" />
+                      <span>Coordinate Verification Source</span>
+                    </span>
+                    <span className="text-[11px] text-emerald-700 font-bold">View Source →</span>
+                  </a>
+                )}
+
+                {!facility.officialSourceUrl && !facility.coordinateSourceUrl && (
+                  <p className="text-xs text-slate-400 italic">
+                    No external URLs attached to this facility record.
+                  </p>
+                )}
+              </div>
+
             </div>
           )}
         </div>
 
         {/* Footer */}
         <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
-          <span className="text-[11px] text-slate-500">
-            GIS Facility Code: <code className="text-slate-700 font-mono font-semibold">{facility.id}</code>
+          <span className="text-[11px] text-slate-500 font-mono">
+            ID: <code className="text-slate-700 font-semibold">{facility.id}</code>
           </span>
           <div className="flex items-center gap-2">
             <button

@@ -1,27 +1,19 @@
 import React, { useState } from 'react';
 import { 
-  Compass, 
   Search, 
   Filter, 
   MapPin, 
   Building2, 
   Clock, 
-  Activity, 
-  Users, 
   Navigation, 
-  Info, 
-  Layers, 
-  Sparkles, 
-  Bed, 
   Ambulance, 
   ShieldCheck, 
-  Stethoscope,
-  Maximize2
+  ExternalLink
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LeafletMap } from '../components/map/LeafletMap';
 import { StatusBadge, FacilityTypeBadge } from '../components/common/StatusBadge';
-import { FACILITY_TYPES } from '../data/facilitiesData';
+import { BULDHANA_FACILITY_TYPES } from '../data/buldhanaData';
 
 export const AccessibilityMap = () => {
   const { 
@@ -31,7 +23,6 @@ export const AccessibilityMap = () => {
     setSelectedVillageId, 
     selectedFacility, 
     setSelectedFacilityId,
-    openFacilityModal,
     setCurrentTab
   } = useApp();
 
@@ -40,23 +31,19 @@ export const AccessibilityMap = () => {
   const [statusFilter, setStatusFilter] = useState('All');
   const [searchLocation, setSearchLocation] = useState('');
 
-  // Handle map selection callback
+  // Fallbacks for safe selection
+  const safeVillage = selectedVillage || villages[0] || {};
+  const safeFacility = selectedFacility || facilities[0] || {};
+
+  // Handle map selection callback from LeafletMap
   const handleSelectEntity = (type, entity) => {
     setActiveEntityMode(type);
+    if (type === 'village' && entity?.id) {
+      setSelectedVillageId(entity.id);
+    } else if (type === 'facility' && entity?.id) {
+      setSelectedFacilityId(entity.id);
+    }
   };
-
-  // Filtered lists for quick selection
-  const filteredVillages = villages.filter(v => {
-    if (statusFilter !== 'All' && v.accessibilityCategory !== statusFilter) return false;
-    if (searchLocation && !v.name.toLowerCase().includes(searchLocation.toLowerCase())) return false;
-    return true;
-  });
-
-  const filteredFacilities = facilities.filter(f => {
-    if (facilityTypeFilter !== 'All Types' && f.type !== facilityTypeFilter) return false;
-    if (searchLocation && !f.name.toLowerCase().includes(searchLocation.toLowerCase())) return false;
-    return true;
-  });
 
   return (
     <div className="space-y-4 pb-12">
@@ -68,19 +55,20 @@ export const AccessibilityMap = () => {
             <span className="text-[10px] font-bold uppercase tracking-wider text-tealhealth-800 bg-tealhealth-50 px-2 py-0.5 rounded border border-tealhealth-200">
               Dedicated GIS Engine
             </span>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-              Spatial Accessibility GIS Map
-            </h1>
+            <span className="text-xs text-slate-400">• Buldhana District Baseline (v0.3)</span>
           </div>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-0.5">
+            Spatial Accessibility GIS Map
+          </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Full-scale GIS spatial layer visualizing healthcare catchment zones, facility tiers, and village transit friction.
+            Full-scale GIS spatial layer visualizing healthcare catchment zones, public facility tiers, and rural settlement access indices.
           </p>
         </div>
 
         {/* Global coordinate badge */}
         <div className="hidden lg:flex items-center gap-2 text-xs font-mono bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600">
           <Navigation size={13} className="text-tealhealth-700" />
-          <span>Devgad Block: 16.3950° N, 73.3950° E</span>
+          <span>Buldhana District: 20.4500° N, 76.3500° E (1,417 Villages • 8 Facilities)</span>
         </div>
       </div>
 
@@ -113,7 +101,7 @@ export const AccessibilityMap = () => {
             onChange={(e) => setFacilityTypeFilter(e.target.value)}
             className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 font-medium focus:ring-1 focus:ring-tealhealth-600"
           >
-            {FACILITY_TYPES.map(t => (
+            {BULDHANA_FACILITY_TYPES.map(t => (
               <option key={t} value={t}>{t}</option>
             ))}
           </select>
@@ -125,9 +113,9 @@ export const AccessibilityMap = () => {
             className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 font-medium focus:ring-1 focus:ring-tealhealth-600"
           >
             <option value="All">All Access Statuses</option>
-            <option value="Good">Good (&lt;5km)</option>
-            <option value="Moderate">Moderate (5–8km)</option>
-            <option value="Poor">Poor (&gt;8km)</option>
+            <option value="Good">Good Access (Top Quartile)</option>
+            <option value="Moderate">Moderate Access (Middle)</option>
+            <option value="Poor">Poor Access (Bottom Quartile)</option>
           </select>
 
           {/* Toggle Active Inspector Mode */}
@@ -186,65 +174,110 @@ export const AccessibilityMap = () => {
                   <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
                     Selected Rural Village
                   </span>
-                  <StatusBadge status={selectedVillage.accessibilityCategory} size="sm" />
+                  <StatusBadge status={safeVillage.accessibilityCategory} size="sm" />
                 </div>
                 <h2 className="text-xl font-bold text-slate-900 flex items-center gap-1.5 mt-1">
                   <MapPin size={20} className="text-sky-600 shrink-0" />
-                  <span>{selectedVillage.name}</span>
+                  <span>{safeVillage.name}</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Block: {selectedVillage.district} • Coordinates: {selectedVillage.lat.toFixed(4)}°N, {selectedVillage.lng.toFixed(4)}°E
+                  Taluka: <strong className="text-slate-700">{safeVillage.subdistrict || safeVillage.district}</strong> • Coordinates: {safeVillage.lat?.toFixed(4)}°N, {safeVillage.lng?.toFixed(4)}°E
                 </p>
+                <span className="text-[10px] font-mono text-slate-400 block mt-0.5">
+                  Census Code: {safeVillage.villageCode || safeVillage.id}
+                </span>
               </div>
 
-              {/* Village Stats Grid */}
+              {/* Village Core Metrics Grid */}
               <div className="grid grid-cols-2 gap-2.5 text-xs">
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                   <span className="text-[10px] font-bold text-slate-400 uppercase">Population</span>
                   <p className="text-base font-bold text-slate-800 mt-0.5">
-                    {selectedVillage.population.toLocaleString()}
+                    {(safeVillage.population ?? 0).toLocaleString()}
                   </p>
-                  <span className="text-[10px] text-slate-500">{selectedVillage.households} Households</span>
+                  <span className="text-[10px] text-slate-500">{(safeVillage.households ?? 0).toLocaleString()} Households</span>
                 </div>
 
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Accessibility Score</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Core Access (CAI)</span>
                   <p className="text-base font-bold text-tealhealth-800 mt-0.5">
-                    {selectedVillage.accessibilityScore}/100
+                    {(safeVillage.coreAccessIndex ?? 0).toFixed(1)} <span className="text-xs font-normal text-slate-400">/ 100</span>
                   </p>
-                  <span className="text-[10px] text-emerald-600 font-semibold">{selectedVillage.accessibilityCategory} Access</span>
+                  <span className="text-[10px] text-emerald-600 font-semibold">{safeVillage.accessibilityCategory} Category</span>
                 </div>
 
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Nearest Facility Distance</span>
-                  <p className="text-base font-bold text-sky-900 mt-0.5">
-                    {selectedVillage.distance} km
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Road Connectivity</span>
+                  <p className="text-base font-bold text-slate-800 mt-0.5">
+                    {(safeVillage.roadConnectivityIndex ?? 0).toFixed(1)} <span className="text-xs font-normal text-slate-400">/ 100</span>
                   </p>
-                  <span className="text-[10px] text-slate-500">{selectedVillage.roadCondition.split('/')[0]}</span>
+                  <span className="text-[10px] text-slate-500 truncate block">
+                    {safeVillage.roadDataComplete ? 'Road survey complete' : 'Partial road coverage'}
+                  </span>
                 </div>
 
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Estimated Travel Time</span>
-                  <p className="text-base font-bold text-amber-900 mt-0.5">
-                    {selectedVillage.travelTime} min
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Access Deficit</span>
+                  <p className="text-base font-bold text-rose-800 mt-0.5">
+                    {(safeVillage.populationWeightedAccessDeficit ?? 0).toFixed(1)}
                   </p>
-                  <span className="text-[10px] text-slate-500">{selectedVillage.publicTransportFrequency}</span>
+                  <span className="text-[10px] text-slate-500">Local Units: {safeVillage.localHealthFacilityCount ?? 0}</span>
                 </div>
               </div>
 
-              {/* Nearest Facility Connection Callout */}
-              <div className="p-3.5 bg-tealhealth-50/70 rounded-xl border border-tealhealth-200/80 text-xs">
-                <div className="flex items-center justify-between text-tealhealth-900 mb-1">
-                  <span className="font-bold flex items-center gap-1.5">
-                    <Building2 size={15} className="text-tealhealth-700" />
-                    Nearest Provider
-                  </span>
-                  <span className="text-[10px] bg-tealhealth-200/60 font-semibold px-2 py-0.5 rounded text-tealhealth-900">
-                    {selectedVillage.nearestFacilityType}
-                  </span>
+              {/* Transit & Modeling Scope Callout */}
+              <div className="p-3 bg-amber-50/70 border border-amber-200/80 rounded-xl text-xs space-y-1 text-amber-950">
+                <div className="flex items-center gap-1.5 font-bold text-amber-900">
+                  <Clock size={13} className="text-amber-700" />
+                  <span>Transit Modeling Scope:</span>
                 </div>
-                <p className="font-semibold text-slate-900 text-sm">{selectedVillage.nearestFacilityName}</p>
-                <p className="text-[11px] text-slate-600 mt-1">{selectedVillage.summaryNote}</p>
+                <div className="grid grid-cols-2 gap-1 text-[11px] text-amber-900">
+                  <div>Travel time: <strong className="text-slate-800">Not modeled</strong></div>
+                  <div>Road distance: <strong className="text-slate-800">Not modeled</strong></div>
+                </div>
+                <p className="text-[10px] text-amber-800/90 pt-0.5">
+                  Proximity computed via straight-line Haversine formulation against 8 verified district facilities.
+                </p>
+              </div>
+
+              {/* Nearest Facility Multi-Tier Proximity */}
+              <div className="space-y-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  Nearest Serving Facilities (3 Tiers)
+                </span>
+
+                {/* Primary Facility */}
+                <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold text-sky-800 bg-sky-100 px-1.5 py-0.2 rounded">Primary (PHC)</span>
+                    <span className="font-bold text-slate-800">{(safeVillage.primaryDistanceKm ?? 0).toFixed(1)} km</span>
+                  </div>
+                  <p className="font-semibold text-slate-900 mt-1 truncate">{safeVillage.nearestPrimaryFacility || 'Not Assigned'}</p>
+                  <p className="text-[10px] text-slate-500 mt-0.5">
+                    Decay Score: <strong className="text-tealhealth-800">{(safeVillage.primaryAccessScore ?? 0).toFixed(1)} / 100</strong>
+                  </p>
+                </div>
+
+                {/* Secondary Facility */}
+                <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.2 rounded">Secondary (RH/SDH)</span>
+                    <span className="font-bold text-slate-800">{(safeVillage.secondaryDistanceKm ?? 0).toFixed(1)} km</span>
+                  </div>
+                  <p className="font-semibold text-slate-900 mt-1 truncate">{safeVillage.nearestSecondaryFacility || 'Not Assigned'}</p>
+                  <p className="text-[10px] text-slate-500 mt-0.5">
+                    Decay Score: <strong className="text-tealhealth-800">{(safeVillage.secondaryAccessScore ?? 0).toFixed(1)} / 100</strong>
+                  </p>
+                </div>
+
+                {/* Referral Facility */}
+                <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold text-purple-800 bg-purple-100 px-1.5 py-0.2 rounded">District Referral (DH)</span>
+                    <span className="font-bold text-slate-800">{(safeVillage.referralDistanceKm ?? 0).toFixed(1)} km</span>
+                  </div>
+                  <p className="font-semibold text-slate-900 mt-1 truncate">{safeVillage.nearestReferralFacility || 'Not Assigned'}</p>
+                </div>
               </div>
 
               {/* Quick Village Switcher Dropdown */}
@@ -253,13 +286,13 @@ export const AccessibilityMap = () => {
                   Select Another Village to Inspect
                 </label>
                 <select
-                  value={selectedVillage.id}
+                  value={safeVillage.id}
                   onChange={(e) => setSelectedVillageId(e.target.value)}
                   className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg p-2 text-slate-800 font-medium focus:ring-1 focus:ring-tealhealth-600"
                 >
                   {villages.map(v => (
                     <option key={v.id} value={v.id}>
-                      {v.name} (Pop: {v.population.toLocaleString()} | {v.distance} km - {v.accessibilityCategory})
+                      {v.name} ({v.subdistrict} | CAI: {(v.coreAccessIndex ?? 0).toFixed(1)} - {v.accessibilityCategory})
                     </option>
                   ))}
                 </select>
@@ -267,7 +300,7 @@ export const AccessibilityMap = () => {
 
               {/* Deep Dive Button */}
               <button
-                onClick={() => setCurrentTab('analysis', selectedVillage.id, 'village')}
+                onClick={() => setCurrentTab('analysis', safeVillage.id, 'village')}
                 className="w-full py-2 bg-sky-700 hover:bg-sky-800 text-white rounded-xl text-xs font-semibold shadow-sm transition-colors flex items-center justify-center gap-1.5"
               >
                 <span>Full Area Accessibility Factor Analysis →</span>
@@ -280,73 +313,107 @@ export const AccessibilityMap = () => {
               
               <div className="border-b border-slate-100 pb-3">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <FacilityTypeBadge type={selectedFacility.type} />
-                  <StatusBadge status={selectedFacility.status} size="sm" />
+                  <FacilityTypeBadge type={safeFacility.type} />
+                  <StatusBadge status={safeFacility.status} size="sm" />
                 </div>
                 <h2 className="text-lg font-bold text-slate-900 flex items-center gap-1.5 mt-1">
                   <Building2 size={20} className="text-tealhealth-700 shrink-0" />
-                  <span>{selectedFacility.name}</span>
+                  <span>{safeFacility.name}</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  {selectedFacility.tierLevel} • Area: {selectedFacility.villageArea}
+                  Taluka / Area: <strong className="text-slate-700">{safeFacility.villageArea}</strong> • {safeFacility.shortType}
                 </p>
+                <span className="text-[10px] font-mono text-slate-400 block mt-0.5">
+                  Registry ID: {safeFacility.id}
+                </span>
               </div>
 
-              {/* Capacity Highlights */}
+              {/* Ambulance Deployments */}
               <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Inpatient Beds</span>
-                  <p className="text-base font-bold text-slate-800 mt-0.5 flex items-center gap-1">
-                    <Bed size={15} className="text-tealhealth-700" />
-                    {selectedFacility.bedCapacity} Beds
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Govt Ambulances</span>
+                  <p className="text-base font-bold text-tealhealth-800 mt-0.5 flex items-center justify-center gap-1">
+                    <Ambulance size={15} className="text-tealhealth-700" />
+                    {safeFacility.governmentAmbulances ?? 0}
                   </p>
+                  <span className="text-[10px] text-slate-500">Government Fleet</span>
                 </div>
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Medical Doctors</span>
-                  <p className="text-base font-bold text-slate-800 mt-0.5 flex items-center gap-1">
-                    <Stethoscope size={15} className="text-tealhealth-700" />
-                    {selectedFacility.doctorCount} Doctors
+
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">108 MEMS Fleet</span>
+                  <p className="text-base font-bold text-emerald-700 mt-0.5 flex items-center justify-center gap-1">
+                    <Ambulance size={15} className="text-emerald-600" />
+                    {safeFacility.mems108Ambulances ?? 0}
                   </p>
-                </div>
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Operating Hours</span>
-                  <p className="text-xs font-bold text-slate-800 mt-0.5 truncate">
-                    {selectedFacility.operationalHours}
-                  </p>
-                </div>
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">108 Ambulance</span>
-                  <p className="text-xs font-bold text-emerald-700 mt-0.5 flex items-center gap-1">
-                    <Ambulance size={14} />
-                    {selectedFacility.ambulanceAvailable ? "Available" : "On Call"}
-                  </p>
+                  <span className="text-[10px] text-slate-500">Emergency 108</span>
                 </div>
               </div>
 
-              {/* Medical Services Showcase on Map Panel */}
-              <div className="border border-slate-200 rounded-xl p-3.5 bg-slate-50/50">
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                    <Sparkles size={14} className="text-tealhealth-700" />
-                    Medical Services Portfolio
-                  </p>
-                  <span className="text-[10px] font-semibold bg-tealhealth-100 text-tealhealth-800 px-1.5 py-0.2 rounded">
-                    {selectedFacility.medicalServices.length} Active Services
+              {/* Spatial Coordinates & Provenance */}
+              <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200 text-xs space-y-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  Geospatial Provenance & Verification
+                </span>
+
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-slate-500">Coordinates:</span>
+                  <span className="font-mono text-slate-800 font-semibold">
+                    {safeFacility.lat?.toFixed(5)}°N, {safeFacility.lng?.toFixed(5)}°E
                   </span>
                 </div>
-                <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                  {selectedFacility.medicalServices.slice(0, 5).map((srv, i) => (
-                    <div key={i} className="text-[11px] p-2 bg-white rounded-lg border border-slate-200 flex items-center justify-between">
-                      <span className="text-slate-800 font-medium truncate max-w-[180px]">{srv.name}</span>
-                      <span className="text-[10px] text-tealhealth-700 font-semibold">{srv.availability}</span>
-                    </div>
-                  ))}
-                  {selectedFacility.medicalServices.length > 5 && (
-                    <p className="text-[10px] text-center text-slate-500 pt-1">
-                      +{selectedFacility.medicalServices.length - 5} additional specialized services
-                    </p>
-                  )}
+
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-slate-500">Confidence:</span>
+                  <span className="font-semibold text-emerald-700 capitalize flex items-center gap-1">
+                    <ShieldCheck size={13} />
+                    {safeFacility.coordinateConfidence}
+                  </span>
                 </div>
+
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-slate-500">Coordinate Level:</span>
+                  <span className="font-mono text-[10px] text-slate-700 bg-slate-200/70 px-1.5 py-0.5 rounded">
+                    {safeFacility.coordinateStatus}
+                  </span>
+                </div>
+
+                <div className="text-[11px] pt-1 border-t border-slate-200/60">
+                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Source:</span>
+                  <span className="text-slate-700 font-medium">{safeFacility.coordinateSource}</span>
+                </div>
+              </div>
+
+              {/* External Verification Links */}
+              <div className="space-y-1.5 text-xs">
+                {safeFacility.officialSourceUrl && (
+                  <a
+                    href={safeFacility.officialSourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full p-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl border border-slate-200 font-semibold text-xs flex items-center justify-between transition-colors"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <ExternalLink size={13} className="text-tealhealth-700" />
+                      Official Health Portal Registry
+                    </span>
+                    <span className="text-[10px] text-slate-400">External →</span>
+                  </a>
+                )}
+
+                {safeFacility.coordinateSourceUrl && (
+                  <a
+                    href={safeFacility.coordinateSourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full p-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl border border-slate-200 font-semibold text-xs flex items-center justify-between transition-colors"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <ExternalLink size={13} className="text-emerald-700" />
+                      Coordinate Verification Source
+                    </span>
+                    <span className="text-[10px] text-slate-400">Map →</span>
+                  </a>
+                )}
               </div>
 
               {/* Switch Facility Dropdown */}
@@ -355,25 +422,24 @@ export const AccessibilityMap = () => {
                   Select Facility to Inspect
                 </label>
                 <select
-                  value={selectedFacility.id}
+                  value={safeFacility.id}
                   onChange={(e) => setSelectedFacilityId(e.target.value)}
                   className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg p-2 text-slate-800 font-medium focus:ring-1 focus:ring-tealhealth-600"
                 >
                   {facilities.map(f => (
                     <option key={f.id} value={f.id}>
-                      {f.name} ({f.shortType} - {f.bedCapacity} Beds)
+                      {f.name} ({f.shortType} • {f.villageArea})
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* Open Complete Medical Services Modal */}
+              {/* View Directory Button */}
               <button
-                onClick={() => openFacilityModal(selectedFacility)}
+                onClick={() => setCurrentTab('facilities')}
                 className="w-full py-2 bg-tealhealth-700 hover:bg-tealhealth-800 text-white rounded-xl text-xs font-semibold shadow-sm transition-colors flex items-center justify-center gap-1.5"
               >
-                <Sparkles size={14} />
-                <span>Open Full Medical Services Catalogue</span>
+                <span>View Full Facilities Directory →</span>
               </button>
 
             </div>

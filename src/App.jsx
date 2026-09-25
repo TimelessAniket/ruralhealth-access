@@ -12,6 +12,7 @@ import { AreaAnalysis } from './pages/AreaAnalysis';
 import { HealthcareFacilities } from './pages/HealthcareFacilities';
 import { ReportsInsights } from './pages/ReportsInsights';
 import { AboutProject } from './pages/AboutProject';
+import { FacilityPlanning } from './pages/FacilityPlanning';
 
 const AppContent = () => {
   const { currentTab } = useApp();
@@ -23,6 +24,8 @@ const AppContent = () => {
         return <Dashboard />;
       case 'map':
         return <AccessibilityMap />;
+      case 'planning':
+        return <FacilityPlanning />;
       case 'analysis':
         return <AreaAnalysis />;
       case 'facilities':

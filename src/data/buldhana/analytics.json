@@ -1,0 +1,426 @@
+{
+  "DISTRICT_METRICS": {
+    "totalRuralAreas": 1417,
+    "totalVillageRecords": 1444,
+    "villagesWithUsableCoordinates": 1417,
+    "villagesWithoutUsableCoordinates": 27,
+    "totalFacilitiesInventory": 68,
+    "totalFacilitiesModeled": 8,
+    "totalPopulationAnalyzed": 2010842,
+    "averagePrimaryDistanceKm": 33.9688505328158,
+    "averageSecondaryDistanceKm": 28.969155277346506,
+    "averageReferralDistanceKm": 38.8031764326041,
+    "averageCoreAccessibilityIndex": 25.208715208186312,
+    "medianCoreAccessibilityIndex": 24.111847,
+    "q1CoreAccessibilityIndex": 20.286194,
+    "q3CoreAccessibilityIndex": 29.271497,
+    "averageRoadConnectivityIndex": 62.931478659196294,
+    "priorityVillageCount": 355,
+    "statusSummary": {
+      "poor": {
+        "label": "Lower access (bottom quartile)",
+        "percentage": 25.052928722653494,
+        "count": 355
+      },
+      "moderate": {
+        "label": "Middle access",
+        "percentage": 49.89414255469302,
+        "count": 707
+      },
+      "good": {
+        "label": "Higher access (top quartile)",
+        "percentage": 25.052928722653494,
+        "count": 355
+      }
+    },
+    "methodology": {
+      "primaryFormula": "P = Rp / (Rp + dP), Rp = 6.28 km",
+      "secondaryFormula": "S = Rs / (Rs + dS), Rs = 13.39 km",
+      "coreFormula": "CAI = 100 * sqrt(P * S)",
+      "populationPriorityFormula": "PWAD = Population * (1 - CAI/100)",
+      "distanceMethod": "Haversine straight-line distance",
+      "facilityCoordinateVersion": "v0.3_8_facility_level",
+      "note": "Development/baseline results using 8 facility-level coordinates; not a complete 68-facility network."
+    }
+  },
+  "ACCESSIBILITY_TREND_DATA": [
+    {
+      "area": "Ganeshpur (Maharkhed)",
+      "score": 49.627677,
+      "distance": 0.802826,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Rasulpur Pr.Raja",
+      "score": 47.375724,
+      "distance": 2.724759,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Bhuising",
+      "score": 46.617413,
+      "distance": 2.079366,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Wadali",
+      "score": 46.495168,
+      "distance": 3.170398,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Khatkhed",
+      "score": 46.401261,
+      "distance": 2.685433,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Nimkhed",
+      "score": 44.51131,
+      "distance": 2.2204,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Wadgaon Pr.Raja",
+      "score": 44.227969,
+      "distance": 3.812996,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Nagzari Kh.",
+      "score": 43.970375,
+      "distance": 3.166924,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Dhanora Bk.",
+      "score": 43.695148,
+      "distance": 4.505578,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Shirala",
+      "score": 43.311824,
+      "distance": 2.480316,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Dhanora Kh.",
+      "score": 42.941343,
+      "distance": 4.600313,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Pala",
+      "score": 42.901606,
+      "distance": 2.971967,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Amboda",
+      "score": 42.811024,
+      "distance": 3.484638,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Pimpalkhuta Dhande",
+      "score": 42.658625,
+      "distance": 5.638886,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Malegaon Pr.P.Raja",
+      "score": 42.340082,
+      "distance": 5.796654,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Amsari",
+      "score": 42.32363,
+      "distance": 4.112341,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Wadi Pr.Wadner",
+      "score": 41.857358,
+      "distance": 5.799265,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Wazar",
+      "score": 41.662357,
+      "distance": 4.475323,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Narayanpur",
+      "score": 41.567373,
+      "distance": 3.854073,
+      "travelTime": null,
+      "status": "Good"
+    },
+    {
+      "area": "Sujatpur",
+      "score": 40.91727,
+      "distance": 5.105235,
+      "travelTime": null,
+      "status": "Good"
+    }
+  ],
+  "DISTANCE_DISTRIBUTION_DATA": [
+    {
+      "range": "<5 km",
+      "count": 17,
+      "percentage": 1.1997177134791814,
+      "color": null
+    },
+    {
+      "range": "5–8 km",
+      "count": 40,
+      "percentage": 2.8228652081863093,
+      "color": null
+    },
+    {
+      "range": "8–15 km",
+      "count": 134,
+      "percentage": 9.456598447424136,
+      "color": null
+    },
+    {
+      "range": "15–25 km",
+      "count": 310,
+      "percentage": 21.877205363443895,
+      "color": null
+    },
+    {
+      "range": ">25 km",
+      "count": 916,
+      "percentage": 64.64361326746648,
+      "color": null
+    }
+  ],
+  "FACILITY_TIER_DISTRIBUTION": [
+    {
+      "tier": "Rural Hospital",
+      "count": 4,
+      "beds": null,
+      "color": null
+    },
+    {
+      "tier": "Primary Health Center",
+      "count": 2,
+      "beds": null,
+      "color": null
+    },
+    {
+      "tier": "District Hospital",
+      "count": 1,
+      "beds": null,
+      "color": null
+    },
+    {
+      "tier": "Sub District Hospital",
+      "count": 1,
+      "beds": null,
+      "color": null
+    }
+  ],
+  "PRIORITY_UNDERSERVED_AREAS": [
+    {
+      "area": "Sonala",
+      "nearestFacility": "Primary Health Center Nandura",
+      "facilityType": "PHC",
+      "distance": "43.4 km",
+      "travelTime": "Not modeled",
+      "accessibility": "13.9/100",
+      "population": 12892,
+      "primaryHurdle": "Low primary-care accessibility",
+      "actionRequired": "Investigate for healthcare planning priority"
+    },
+    {
+      "area": "Dhad",
+      "nearestFacility": "Primary Health Center Ganeshpur",
+      "facilityType": "PHC",
+      "distance": "54.2 km",
+      "travelTime": "Not modeled",
+      "accessibility": "16.5/100",
+      "population": 12340,
+      "primaryHurdle": "Low primary-care accessibility",
+      "actionRequired": "Investigate for healthcare planning priority"
+    },
+    {
+      "area": "Chandol",
+      "nearestFacility": "Primary Health Center Ganeshpur",
+      "facilityType": "PHC",
+      "distance": "55.2 km",
+      "travelTime": "Not modeled",
+      "accessibility": "15.5/100",
+      "population": 8645,
+      "primaryHurdle": "Low primary-care accessibility",
+      "actionRequired": "Investigate for healthcare planning priority"
+    },
+    {
+      "area": "Dusarbid",
+      "nearestFacility": "Primary Health Center Ganeshpur",
+      "facilityType": "PHC",
+      "distance": "60.2 km",
+      "travelTime": "Not modeled",
+      "accessibility": "19.3/100",
+      "population": 8553,
+      "primaryHurdle": "Low primary-care accessibility",
+      "actionRequired": "Investigate for healthcare planning priority"
+    },
+    {
+      "area": "Sungaon",
+      "nearestFacility": "Primary Health Center Nandura",
+      "facilityType": "PHC",
+      "distance": "32.3 km",
+      "travelTime": "Not modeled",
+      "accessibility": "17.3/100",
+      "population": 7249,
+      "primaryHurdle": "Low primary-care accessibility",
+      "actionRequired": "Investigate for healthcare planning priority"
+    },
+    {
+      "area": "Raipur",
+      "nearestFacility": "Primary Health Center Ganeshpur",
+      "facilityType": "PHC",
+      "distance": "39.5 km",
+      "travelTime": "Not modeled",
+      "accessibility": "20.0/100",
+      "population": 7325,
+      "primaryHurdle": "Low primary-care accessibility",
+      "actionRequired": "Investigate for healthcare planning priority"
+    },
+    {
+      "area": "Bawanbir",
+      "nearestFacility": "Primary Health Center Nandura",
+      "facilityType": "PHC",
+      "distance": "39.1 km",
+      "travelTime": "Not modeled",
+      "accessibility": "14.9/100",
+      "population": 6404,
+      "primaryHurdle": "Low primary-care accessibility",
+      "actionRequired": "Investigate for healthcare planning priority"
+    },
+    {
+      "area": "Wankhed",
+      "nearestFacility": "Primary Health Center Nandura",
+      "facilityType": "PHC",
+      "distance": "35.1 km",
+      "travelTime": "Not modeled",
+      "accessibility": "16.0/100",
+      "population": 6026,
+      "primaryHurdle": "Low primary-care accessibility",
+      "actionRequired": "Investigate for healthcare planning priority"
+    },
+    {
+      "area": "Warwat Bakal",
+      "nearestFacility": "Primary Health Center Nandura",
+      "facilityType": "PHC",
+      "distance": "33.9 km",
+      "travelTime": "Not modeled",
+      "accessibility": "16.4/100",
+      "population": 5735,
+      "primaryHurdle": "Low primary-care accessibility",
+      "actionRequired": "Investigate for healthcare planning priority"
+    },
+    {
+      "area": "Malkapur Pangra",
+      "nearestFacility": "Primary Health Center Ganeshpur",
+      "facilityType": "PHC",
+      "distance": "53.0 km",
+      "travelTime": "Not modeled",
+      "accessibility": "19.6/100",
+      "population": 5903,
+      "primaryHurdle": "Low primary-care accessibility",
+      "actionRequired": "Investigate for healthcare planning priority"
+    }
+  ],
+  "KEY_FINDINGS": [
+    {
+      "id": "finding-1",
+      "title": "Low baseline accessibility across modeled villages",
+      "metric": "Mean CAI 25.2/100",
+      "description": "The baseline model shows low combined primary and secondary healthcare accessibility across the coordinate-valid village set.",
+      "impact": "Indicates substantial spatial access constraints in the current facility-coordinate baseline.",
+      "severity": "High"
+    },
+    {
+      "id": "finding-2",
+      "title": "Primary-care distance is a major constraint",
+      "metric": "Mean primary distance 34.0 km",
+      "description": "Most modeled villages are more than 25 km in straight-line distance from the nearest modeled PHC.",
+      "impact": "Primary-care access is strongly affected by facility proximity.",
+      "severity": "High"
+    },
+    {
+      "id": "finding-3",
+      "title": "Facility-coordinate coverage is incomplete",
+      "metric": "8 of 68 facilities modeled",
+      "description": "Only facilities with accepted facility-level coordinates were used in the baseline accessibility computation.",
+      "impact": "Final district-wide conclusions should wait for broader coordinate coverage.",
+      "severity": "High"
+    },
+    {
+      "id": "finding-4",
+      "title": "27 village records lack usable coordinates",
+      "metric": "1,417 of 1,444 village records modeled",
+      "description": "Village records without usable spatial coordinates were excluded from distance-based scoring.",
+      "impact": "The limitation is explicitly documented rather than assigning fabricated coordinates.",
+      "severity": "Medium"
+    }
+  ],
+  "RECOMMENDATIONS": [
+    {
+      "id": "rec-1",
+      "category": "Data quality",
+      "title": "Expand facility coordinate verification",
+      "description": "Recover and independently verify additional facility-level coordinates before freezing the final accessibility layer.",
+      "timeline": "Next phase",
+      "priority": "High"
+    },
+    {
+      "id": "rec-2",
+      "category": "Accessibility modeling",
+      "title": "Upgrade to road-network travel time",
+      "description": "Replace straight-line distance with routable road-network distance or travel time when a suitable network is available.",
+      "timeline": "Next phase",
+      "priority": "High"
+    },
+    {
+      "id": "rec-3",
+      "category": "Planning",
+      "title": "Investigate high-priority villages",
+      "description": "Use low CAI and high population-weighted access deficit as a screening layer for further planning investigation.",
+      "timeline": "After coordinate freeze",
+      "priority": "High"
+    },
+    {
+      "id": "rec-4",
+      "category": "System design",
+      "title": "Keep facility layer updateable",
+      "description": "Store facility records separately so new, proposed, or closed facilities can trigger model recalculation.",
+      "timeline": "Implementation",
+      "priority": "Medium"
+    }
+  ]
+}

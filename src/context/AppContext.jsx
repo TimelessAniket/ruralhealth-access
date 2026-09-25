@@ -1,15 +1,17 @@
 import React, { createContext, useContext, useState } from 'react';
-import { RURAL_VILLAGES, getVillageById } from '../data/villagesData';
-import { HEALTHCARE_FACILITIES, getFacilityById } from '../data/facilitiesData';
-import { DISTRICT_METRICS } from '../data/analyticsData';
+import {
+  BULDHANA_FACILITIES,
+  BULDHANA_VILLAGES,
+  BULDHANA_ANALYTICS
+} from '../data/buldhanaData';
 
 const AppContext = createContext();
 
 export const AppProvider = ({ children }) => {
   const [currentTab, setCurrentTab] = useState('dashboard');
-  const [selectedVillageId, setSelectedVillageId] = useState('vlg-1'); // Rampur default
-  const [selectedFacilityId, setSelectedFacilityId] = useState('fac-1'); // Devgad CHC default
-  const [selectedDistrict, setSelectedDistrict] = useState('Devgad Rural District (Demo Block)');
+  const [selectedVillageId, setSelectedVillageId] = useState('vlg-bld-529243'); // Afjalpur default
+  const [selectedFacilityId, setSelectedFacilityId] = useState('fac-bld-01'); // District Hospital Buldhana default
+  const [selectedDistrict, setSelectedDistrict] = useState('Buldhana District');
   
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -27,7 +29,7 @@ export const AppProvider = ({ children }) => {
     {
       id: 'notif-1',
       title: 'High Distance Warning',
-      message: '3 villages (Morbe, Khadki, Navli) exceed the 8 km standard access buffer.',
+      message: 'Baseline GIS analysis identifies priority underserved villages exceeding 8 km distance buffer.',
       type: 'warning',
       timestamp: '10 min ago',
       read: false
@@ -35,23 +37,23 @@ export const AppProvider = ({ children }) => {
     {
       id: 'notif-2',
       title: 'GIS Analysis Recomputed',
-      message: 'Spatial travel friction layer updated with latest seasonal monsoon road conditions.',
+      message: 'Spatial distance matrix computed for 1,417 Buldhana villages against 8 baseline facilities.',
       type: 'info',
       timestamp: '45 min ago',
       read: false
     },
     {
       id: 'notif-3',
-      title: 'Facility Service Update',
-      message: 'Devgad CHC activated upgraded e-Sanjeevani Tele-consultation terminal.',
+      title: 'Baseline Data Loaded',
+      message: 'Official Buldhana District facility-level coordinates and village dataset active.',
       type: 'success',
       timestamp: '2 hours ago',
       read: true
     }
   ]);
 
-  const selectedVillage = getVillageById(selectedVillageId);
-  const selectedFacility = getFacilityById(selectedFacilityId);
+  const selectedVillage = BULDHANA_VILLAGES.find(v => v.id === selectedVillageId) || BULDHANA_VILLAGES[0];
+  const selectedFacility = BULDHANA_FACILITIES.find(f => f.id === selectedFacilityId) || BULDHANA_FACILITIES[0];
 
   const openFacilityModal = (facility) => {
     setFacilityModalData(facility);
@@ -108,9 +110,9 @@ export const AppProvider = ({ children }) => {
         notifications,
         markAllNotificationsRead,
         unreadCount,
-        villages: RURAL_VILLAGES,
-        facilities: HEALTHCARE_FACILITIES,
-        districtMetrics: DISTRICT_METRICS
+        villages: BULDHANA_VILLAGES,
+        facilities: BULDHANA_FACILITIES,
+        districtMetrics: BULDHANA_ANALYTICS.DISTRICT_METRICS
       }}
     >
       {children}
