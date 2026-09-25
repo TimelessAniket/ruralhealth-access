@@ -1,23 +1,13 @@
 import React from 'react';
 import { 
   MapPin, 
-  Compass, 
-  Building2, 
-  Activity, 
-  FileText, 
   CheckCircle2, 
-  Layers, 
-  Sparkles, 
-  Stethoscope, 
   HeartHandshake, 
   Target, 
-  ShieldCheck, 
   AlertCircle,
   AlertTriangle,
   Info,
   Cpu,
-  BarChart3,
-  Network,
   Calculator
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';

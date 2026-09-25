@@ -4,13 +4,9 @@ import {
   Printer, 
   Download, 
   FileCheck, 
-  Building2, 
-  MapPin, 
   Sparkles, 
-  Calendar, 
   FileText, 
   CheckCircle2, 
-  AlertTriangle, 
   ShieldAlert
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -21,7 +17,7 @@ import {
 } from '../../data/buldhanaData';
 
 export const ReportModal = () => {
-  const { reportModalOpen, setReportModalOpen, selectedDistrict, districtMetrics } = useApp();
+  const { reportModalOpen, setReportModalOpen, districtMetrics } = useApp();
   const [generating, setGenerating] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
 

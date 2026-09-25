@@ -7,7 +7,8 @@ import {
   FileText, 
   ShieldAlert, 
   X,
-  Stethoscope
+  Stethoscope,
+  Sparkles
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { BULDHANA_DISTRICT_METRICS } from '../../data/buldhanaData';
@@ -19,6 +20,7 @@ export const Sidebar = ({ mobileOpen, onMobileClose }) => {
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: null },
     { id: 'map', label: 'Accessibility Map', icon: MapIcon, badge: 'GIS' },
+    { id: 'planning', label: 'Facility Planning', icon: Sparkles, badge: 'AI' },
     { id: 'analysis', label: 'Area Analysis', icon: BarChart3, badge: null },
     { id: 'facilities', label: 'Healthcare Facilities', icon: Building2, badge: 'Services' },
     { id: 'reports', label: 'Reports & Insights', icon: FileText, badge: 'Export' },

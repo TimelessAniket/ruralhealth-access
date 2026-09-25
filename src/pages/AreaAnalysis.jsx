@@ -2,18 +2,11 @@ import React, { useState } from 'react';
 import { 
   MapPin, 
   Building2, 
-  Clock, 
-  Users, 
-  Activity, 
   Layers, 
   BarChart2, 
-  ShieldCheck, 
   Info,
   Navigation,
-  ExternalLink,
-  Route,
-  CheckCircle2,
-  AlertTriangle
+  ExternalLink
 } from 'lucide-react';
 import { 
   BarChart, 

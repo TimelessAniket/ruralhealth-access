@@ -1,40 +1,36 @@
 import React from 'react';
-import { 
-  FileText, 
-  Sparkles, 
-  ShieldAlert, 
-  TrendingUp, 
-  Activity, 
-  MapPin, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Lightbulb, 
-  Building2, 
-  Compass, 
-  ArrowRight,
+import {
+  Sparkles,
+  ShieldAlert,
+  TrendingUp,
+  Activity,
+  MapPin,
+  Lightbulb,
+  Building2,
+  Compass,
   Layers,
   Info
 } from 'lucide-react';
-import { 
-  PieChart, 
-  Pie, 
-  Cell, 
-  ResponsiveContainer, 
-  Tooltip, 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid 
+import {
+  PieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid
 } from 'recharts';
 import { useApp } from '../context/AppContext';
 import { MetricCard } from '../components/common/MetricCard';
 import { StatusBadge } from '../components/common/StatusBadge';
-import { 
+import {
   BULDHANA_DISTRICT_METRICS,
-  BULDHANA_DISTANCE_DISTRIBUTION_DATA, 
-  BULDHANA_FACILITY_TIER_DISTRIBUTION, 
-  BULDHANA_KEY_FINDINGS, 
+  BULDHANA_DISTANCE_DISTRIBUTION_DATA,
+  BULDHANA_FACILITY_TIER_DISTRIBUTION,
+  BULDHANA_KEY_FINDINGS,
   BULDHANA_RECOMMENDATIONS,
   BULDHANA_PRIORITY_UNDERSERVED_AREAS
 } from '../data/buldhanaData';
@@ -51,29 +47,29 @@ export const ReportsInsights = () => {
 
   // Real quartile distribution from Buldhana district metrics
   const pieData = [
-    { 
-      name: 'Higher Access (Top Quartile)', 
-      value: Math.round(BULDHANA_DISTRICT_METRICS.statusSummary.good.percentage * 10) / 10, 
+    {
+      name: 'Higher Access (Top Quartile)',
+      value: Math.round(BULDHANA_DISTRICT_METRICS.statusSummary.good.percentage * 10) / 10,
       count: BULDHANA_DISTRICT_METRICS.statusSummary.good.count,
-      color: '#0d9488' 
+      color: '#0d9488'
     },
-    { 
-      name: 'Middle Access (Q1–Q3)', 
-      value: Math.round(BULDHANA_DISTRICT_METRICS.statusSummary.moderate.percentage * 10) / 10, 
+    {
+      name: 'Middle Access (Q1–Q3)',
+      value: Math.round(BULDHANA_DISTRICT_METRICS.statusSummary.moderate.percentage * 10) / 10,
       count: BULDHANA_DISTRICT_METRICS.statusSummary.moderate.count,
-      color: '#f59e0b' 
+      color: '#f59e0b'
     },
-    { 
-      name: 'Lower Access (Bottom Quartile)', 
-      value: Math.round(BULDHANA_DISTRICT_METRICS.statusSummary.poor.percentage * 10) / 10, 
+    {
+      name: 'Lower Access (Bottom Quartile)',
+      value: Math.round(BULDHANA_DISTRICT_METRICS.statusSummary.poor.percentage * 10) / 10,
       count: BULDHANA_DISTRICT_METRICS.statusSummary.poor.count,
-      color: '#ef4444' 
+      color: '#ef4444'
     }
   ];
 
   return (
     <div className="space-y-6 pb-12">
-      
+
       {/* Page Header */}
       <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -171,7 +167,7 @@ export const ReportsInsights = () => {
 
       {/* Analytics Charts Grid: Accessibility Distribution & Distance Buckets */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
+
         {/* Doughnut Chart: Population Access Distribution (6 Cols) */}
         <div className="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200 shadow-card flex flex-col justify-between">
           <div>
@@ -383,7 +379,7 @@ export const ReportsInsights = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {BULDHANA_KEY_FINDINGS.map((finding) => (
-            <div 
+            <div
               key={finding.id}
               className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col justify-between"
             >

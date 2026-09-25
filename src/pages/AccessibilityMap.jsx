@@ -1,21 +1,14 @@
 import React, { useState } from 'react';
 import { 
-  Compass, 
   Search, 
   Filter, 
   MapPin, 
   Building2, 
   Clock, 
-  Activity, 
-  Users, 
   Navigation, 
-  Info, 
-  Layers, 
   Ambulance, 
   ShieldCheck, 
-  ExternalLink,
-  Route,
-  CheckCircle2
+  ExternalLink
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LeafletMap } from '../components/map/LeafletMap';

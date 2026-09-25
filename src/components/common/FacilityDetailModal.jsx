@@ -7,7 +7,6 @@ import {
   ShieldCheck, 
   Compass, 
   ExternalLink,
-  Layers,
   Info,
   CheckCircle2
 } from 'lucide-react';

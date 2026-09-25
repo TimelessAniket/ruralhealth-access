@@ -10,8 +10,7 @@ import {
   ArrowUpRight, 
   CheckCircle2, 
   AlertTriangle, 
-  XCircle,
-  Sparkles
+  XCircle
 } from 'lucide-react';
 import { 
   BarChart, 
@@ -32,6 +31,25 @@ import {
   BULDHANA_PRIORITY_UNDERSERVED_AREAS 
 } from '../data/buldhanaData';
 
+// Custom chart tooltip declared outside render to maintain stable identity
+const CustomChartTooltip = ({ active, payload, label }) => {
+  if (active && payload && payload.length) {
+    const data = payload[0].payload;
+    return (
+      <div className="bg-white p-3 rounded-xl shadow-xl border border-slate-200 text-xs">
+        <p className="font-bold text-slate-900">{label}</p>
+        <div className="mt-1 space-y-0.5 text-slate-600">
+          <p>Access Score: <strong className="text-tealhealth-700 font-bold">{typeof data.score === 'number' ? data.score.toFixed(1) : data.score}/100</strong></p>
+          <p>Distance to Facility: <strong>{typeof data.distance === 'number' ? data.distance.toFixed(1) : data.distance} km</strong></p>
+          <p>Travel Time: <span className="font-semibold text-slate-500">{data.travelTime || 'Not modeled'}</span></p>
+          <p>Status: <span className="font-semibold text-slate-800">{data.status}</span></p>
+        </div>
+      </div>
+    );
+  }
+  return null;
+};
+
 export const Dashboard = () => {
   const { 
     districtMetrics, 
@@ -41,25 +59,6 @@ export const Dashboard = () => {
 
   const [mapFacilityFilter, setMapFacilityFilter] = useState('All Types');
   const [mapStatusFilter, setMapStatusFilter] = useState('All');
-
-  // Custom chart tooltip
-  const CustomChartTooltip = ({ active, payload, label }) => {
-    if (active && payload && payload.length) {
-      const data = payload[0].payload;
-      return (
-        <div className="bg-white p-3 rounded-xl shadow-xl border border-slate-200 text-xs">
-          <p className="font-bold text-slate-900">{label}</p>
-          <div className="mt-1 space-y-0.5 text-slate-600">
-            <p>Access Score: <strong className="text-tealhealth-700 font-bold">{typeof data.score === 'number' ? data.score.toFixed(1) : data.score}/100</strong></p>
-            <p>Distance to Facility: <strong>{typeof data.distance === 'number' ? data.distance.toFixed(1) : data.distance} km</strong></p>
-            <p>Travel Time: <span className="font-semibold text-slate-500">{data.travelTime || 'Not modeled'}</span></p>
-            <p>Status: <span className="font-semibold text-slate-800">{data.status}</span></p>
-          </div>
-        </div>
-      );
-    }
-    return null;
-  };
 
   const goodPercentage = districtMetrics.statusSummary?.good?.percentage?.toFixed(1) || '25.1';
   const moderatePercentage = districtMetrics.statusSummary?.moderate?.percentage?.toFixed(1) || '49.9';
